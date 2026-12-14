@@ -1,238 +1,310 @@
 # How I built my Life Dashboard with Claude Code
+### (explained for someone who knows nothing about coding)
 
-This is the full workflow, step by step, from "I have an idea" to "an app on my iPhone that sends me reminders". I'm writing it to look back on, and to use as the script for a YouTube video.
-
-**What I ended up with:**
-- **The app:** a personal dashboard with a weekly habit tracker, a budget planner, a daily to-do list, a gym schedule and an AI chat assistant.
-- **Where it lives:** a real website at `https://mukilmm29.github.io/dashboard/`.
-- **On my iPhone:** it's installed like an app and sends **3 reminders a day**.
-- **Sync:** my laptop and iPhone stay in sync automatically.
-- **Cost:** ₹0. GitHub Pages and Supabase are both free at this size.
+This is the full story of how I went from "I have an idea" to "a real app on my iPhone that sends me reminders". I'd never built anything like this before. Every tech word is explained the first time it shows up, so you can read it top to bottom and follow along.
 
 ---
 
-## The big picture (good opening slide for the video)
+## 0. What I ended up with
 
-```
-   ┌────────────┐   edits code   ┌────────────┐   hosts website   ┌───────────────┐
-   │ Claude Code│ ─────────────► │   GitHub   │ ────────────────► │ GitHub Pages  │
-   │ (the AI)   │   git push     │ (the code) │                   │ (the website) │
-   └────────────┘                └────────────┘                   └───────┬───────┘
-          │                                                               │ open in browser
-          │ connector (SQL, deploy)                                       ▼
-          ▼                                                    ┌────────────────────┐
-   ┌──────────────────────────────┐   sync data / login        │ Laptop + iPhone    │
-   │ Supabase                     │ ◄────────────────────────► │ (same app, synced) │
-   │ • database (my data)         │                            └────────────────────┘
-   │ • login (email + password)   │   push notifications ▲
-   │ • reminder sender (function) │ ─────────────────────┘ (via Apple)
-   │ • timer: every 5 min         │
-   └──────────────────────────────┘
-```
-
-**Three free services, each with one job:**
-1. **GitHub** stores the code. **GitHub Pages** turns it into a website.
-2. **Supabase** is the "backend": login, the database where my data is saved, and a small server program that sends reminders.
-3. **Claude Code** is the AI that wrote the code, ran the commands, and connected everything.
+- **The app:** a personal **dashboard**, a screen that shows my whole life in one place:
+  - 📅 **Weekly tracker:** tick off gym, study, job applications and more, with progress charts.
+  - 💰 **Budget planner:** rent, bills, groceries, how much money is left, and a pie chart.
+  - ✅ **Daily to-do list.**
+  - 🏋️ **Gym schedule:** my workout plan, with a YouTube "how to" video for each exercise.
+  - 💬 **AI assistant:** I type "add 3 tasks for today" and it does it.
+- **Where it lives:** a real website, `https://mukilmm29.github.io/dashboard/`.
+- **On my iPhone:** it sits on the Home Screen like a normal app.
+- **Sync:** a change on my laptop shows up on my phone, and the other way round.
+- **Reminders:** 3 notifications a day (morning, lunch, night).
+- **Cost:** ₹0.
 
 ---
 
-## Phase 1: Describe the idea (no code yet)
+## 1. The words you need to know first
 
-**What I did:** I told Claude Code in plain English what I wanted:
-- A **weekly tracker**: gym, AI course study, job applications, outreach, networking, new project.
-- A **budget planner**: fixed bills (rent), variable spending (groceries), limits, money left, and a pie chart.
-- A **daily to-do list** with ticks, plus a desktop widget if possible.
-- "Let me edit everything inside the app, and explain things as we go."
+Read this section once and the rest will make sense.
 
-I also attached **2 reference screenshots** (a pink/orange habit tracker and a Notion-style tracker with a smooth "Consistency" graph and % rings) so it could copy the *style*.
+### Claude Code
+**Claude** is an AI made by a company called Anthropic. You chat with it like a person.
+**Claude Code** is a version of Claude that can **actually do things on your computer**: create files, write code, install programs and run commands. Normal chat AIs can only *tell* you what to do. Claude Code *does it*, and shows you each step.
+
+> 🧠 Think of it as a skilled friend sitting at your laptop. You say what you want; they build it while explaining.
+
+### Code, HTML, CSS, JavaScript
+**Code** is a set of written instructions a computer follows. Websites are made from three kinds:
+- **HTML:** the *structure* (the headings, buttons, boxes).
+- **CSS:** the *look* (colours, fonts, spacing).
+- **JavaScript:** the *behaviour* (what happens when you click, charts, saving).
+
+My whole app is one file called `index.html` that contains all three.
+
+### Browser
+The program you use to see websites: Chrome, Edge, Safari.
+
+### Website vs. a file on my laptop
+A file on my laptop can only be opened **on my laptop**.
+A **website** lives on a computer on the internet (a **server**), so **any device** can open it with a link.
+
+### Hosting
+**Hosting** means putting your website on a server so anyone with the link can open it. **GitHub Pages** does this for us, for free.
+
+### GitHub
+**GitHub** is a website that **stores code online**, like Google Drive but made for code.
+- It keeps **every version** of your files, so you can always go back.
+- It's where programmers share and back up projects.
+- It has a free feature called **GitHub Pages** that turns your code into a live website.
+
+### Repository (repo)
+A **repository**, or "repo", is **one project folder on GitHub**. Mine is called `dashboard`, at `github.com/mukilmm29/dashboard`. It holds all my app's files.
+
+### Git, commit, push
+**Git** is the program on your laptop that sends files to GitHub and tracks changes.
+- **Commit** = "save a snapshot of my files, with a note of what changed". It's like a save point in a game.
+- **Push** = "upload my snapshots to GitHub".
+
+### Supabase
+**Supabase** is a free online service that gives an app a **backend**.
+
+**Backend** means the hidden part of an app that runs on the internet, not on your device. Every real app has one: Instagram stores your photos on its backend, not just on your phone.
+
+I needed Supabase for 3 things my website alone could **not** do:
+1. **Login:** an account (email + password), so the app knows the data is *mine*.
+2. **A database:** an online place to **store my data**, so my laptop and phone see the same thing. Without it, the data stays stuck inside one browser on one device.
+3. **Sending reminders:** a notification has to be sent **by a computer that is always on**, even when my phone app is closed. Supabase runs a small program for me every 5 minutes that checks "is it time for a reminder?" and sends it.
+
+> 🧠 **GitHub = where the app lives. Supabase = where my data lives, plus the "alarm clock" that sends reminders.**
+
+### Database, table, SQL
+- A **database** is an organised storage place for data, like an Excel file in the cloud.
+- A **table** is one sheet in it, with rows and columns.
+- **SQL** is the language used to talk to a database ("create this table", "show me these rows").
+
+### Edge Function
+A small program that runs **on Supabase's computers**, not on my phone. Mine is called `send-reminders`.
+
+### Cron / timer
+**Cron** is a timer that runs something on a schedule. Mine says: "every 5 minutes, run `send-reminders`".
+
+### Push notification
+The pop-up message on your phone's lock screen. "Push" means the server *pushes* it to you; your app doesn't need to be open.
+
+### PWA (Progressive Web App)
+A **website that can be installed like an app**: it gets an icon on your Home Screen, opens full-screen, and can get notifications. On iPhone you install one with **Safari → Share → Add to Home Screen**.
+
+### API and API key
+An **API** is a way for one program to talk to another. My app talks to the **Claude API** so the AI chat works.
+An **API key** is a secret password that lets your app use an API. **Never share it or show it on video.**
+
+### Connector
+A **connector** links Claude to another service (GitHub, Supabase, Gmail…) so Claude can work **inside** it directly, instead of telling you where to click.
+
+### Terminal / PowerShell
+A window where you type commands instead of clicking. Claude Code uses it to install things and run Git.
+
+---
+
+## 2. The big picture: how it all connects
+
+```
+ ME ──talks to──► CLAUDE CODE ──writes──► the app's files (index.html etc.)
+                       │
+                       ├──git push──► GITHUB repo "dashboard"  (stores the code)
+                       │                     │
+                       │                     └─► GITHUB PAGES  (turns it into a website)
+                       │                                  │
+                       │                                  ▼
+                       │                   my LAPTOP and my IPHONE open the website
+                       │                                  │
+                       │                                  │ login + save/load my data
+                       │                                  ▼
+                       └──connector──► SUPABASE  (login, database, reminder program,
+                                                  5-minute timer) ──► notifications ──► 📱
+```
+
+---
+
+## 3. Step by step: everything we did
+
+### Step 1: I described what I wanted, in plain English
+I typed into Claude Code something like:
+> "Make me an app with a weekly tracker (gym, AI course, job applications, outreach, networking, new project), a budget planner with a pie chart, and a daily to-do list. I want to edit everything inside the app."
+
+I also **attached 2 screenshots** of designs I liked, so Claude could copy the style (dark theme, pink/orange colours, smooth graph, % circles).
 
 **What Claude did:**
-- Built everything as **one file, `index.html`**. HTML is the structure, CSS is the look, JavaScript is the behaviour.
-- Used **no frameworks** (no React etc.). Just open the file in a browser and it works.
-- Saved data in the browser's **localStorage**, a small storage box inside the browser.
-- Drew the charts by hand in **SVG**: donut, rings, the smooth line graph and bar charts.
-- Made pages switch with the address bar: `#week`, `#budget`, `#today`, `#gym`, `#settings`. Adding `#widget` gives a tiny to-do window for the desktop.
+- Created **`index.html`**, the whole app in one file.
+- Saved my data in the browser's **local storage**, a small storage box inside the browser on that one device.
+- Opened it in a **preview panel** next to the chat, so I could see it immediately.
 
-**Lesson for the video:** You don't need to know how to code. Be specific about **what** you want, and **show pictures** of the style you like.
+✅ **Lesson:** you don't need to code. Say *what* you want, and show pictures.
 
 ---
 
-## Phase 2: Iterate, adding features one message at a time
-
-Each of these was **one chat message** from me:
-
-| My message (simplified) | What Claude added |
+### Step 2: I added features one message at a time
+| What I asked | What Claude added |
 |---|---|
-| "Add graphs like this example, make it interactive" | Consistency line chart (14/30/90/365-day switch) and Day/Week/Month/Year % rings |
-| "Add a Gym tab with my Push/Pull/Legs plan" (2 photos of my plan) | Gym page with a weekly tracker starting next Monday, a daily exercise list with sets/reps/weight, and a **YouTube "how to" link for every exercise** |
-| "Add a chat box where an AI can edit or add things" | 💬 AI assistant inside the app (details below) |
+| "Add graphs like this example" | A smooth "consistency" graph and Day/Week/Month/Year progress circles |
+| "Add a Gym tab with my plan" (2 photos of my workout plan) | A gym page: weekly tracker, every exercise with sets/reps/weight, and a YouTube link for each |
+| "Add a chat box where an AI can edit or add things" | 💬 AI assistant inside the app |
 
-**How the in-app AI works:**
-- It uses the **Claude API** with my own API key. The key is saved only on my device and never goes into backups.
-- The AI gets **"tools"**: functions like `add_todos`, `log_expense`, `tick_habit` and `gym_exercise`. When I type "add 3 job applications to today", Claude calls `add_todos` and the app updates.
-- It also has **web search**, so it can look up new exercises, ideas and so on.
+**How the AI assistant works:** the app sends my message to the **Claude API**. Claude can use "**tools**", small actions Claude Code wrote, like "add a to-do", "log an expense" and "tick a habit". So when I type "I spent ₹300 on groceries", the AI calls the "log expense" tool and the budget page updates. It can also **search the web**.
 
-**Lesson:** Build in **small steps**. Test after each one, then ask for the next thing.
+✅ **Lesson:** build in small steps. Look at the result, then ask for the next thing.
 
 ---
 
-## Phase 3: "How do I get this on my iPhone with notifications?"
+### Step 3: "How can I use this on my phone with reminders?"
+Claude explained the problem:
+- The app was **just a file on my laptop**. My phone can't open it.
+- The data was stuck in **one browser**, so there was no syncing.
+- Reminders need **a computer that's always on** to send them.
 
-This was the biggest step. Claude explained the options:
+**The solution (I picked "Option B, my own website"):**
+- **GitHub Pages** puts the app online as a website.
+- **Supabase** provides login, the online database and the reminder sender.
+- **PWA** makes the website installable on the iPhone with notifications.
 
-- **Option A:** publish it as a Claude artifact. That's simpler, but limited.
-- **Option B:** my own website plus a small free backend. I chose this. 
-
-**Why a backend is needed:**
-- localStorage lives in *one* browser, so the phone and laptop wouldn't share data. We need a **cloud database**.
-- A notification must be sent **from a server**, even when the app is closed. We need a **server and a timer**.
-- iPhone only allows web notifications for websites **added to the Home Screen** (iOS 16.4+).
-
-**What Claude added to the app:**
-- **PWA files** make the website installable like an app:
-  - `manifest.webmanifest`: app name, icon, and full-screen mode.
-  - `sw.js`: the "service worker", which runs in the background and receives notifications.
-  - `icons/`: app icons that Claude generated with a script.
-- **A phone layout:** a bottom tab bar on small screens.
-- **Sync code:** login, upload on every change, and download when the app opens or every 30s. The newest change wins.
-- **A Settings page:** account, notifications, reminders, AI key and backup.
+**Claude added these files:**
+- `manifest.webmanifest`: tells the phone the app's name and icon, and to open full-screen.
+- `sw.js`: a **service worker**, a little helper that runs in the background on the phone and shows notifications when they arrive.
+- `icons/`: the app icon (Claude drew it with a small script).
+- `config.js`: the address of *my* Supabase project, so the app knows where to save data.
+- Code in `index.html` for login, saving to Supabase and loading from Supabase.
 
 ---
 
-## Phase 4: Set up Supabase (the backend)
+### Step 4: I created accounts (the only things only I can do)
+1. **Supabase:** signed up at supabase.com, clicked **New project**, gave it a name and picked a region near India.
+2. **GitHub:** signed up at github.com.
 
-1. **Create an account** at supabase.com, then **New project** (I picked a region near India).
-2. **Create the database tables:** SQL Editor, then **+ New**, paste `supabase/setup.sql`, then **Run**. That creates 4 tables:
-   - `dashboard`: all my data as one JSON blob, one row per user.
-   - `push_subscriptions`: which devices get notifications.
-   - `reminders`: what to remind and when.
-   - `app_secrets`: the notification keys. The server makes these itself.
-   - **RLS (Row Level Security)** is ON for all of them, so each user can only see **their own** rows.
-3. **The reminder sender ("Edge Function"):** Edge Functions, then **Deploy new function**, paste `supabase/send-reminders.ts`, and name it `send-reminders`.
-   - It has 3 jobs: give the app the public notification key, send a test notification, and send the due reminders.
-   - **Verify JWT: OFF** (the function checks who you are itself).
-4. **The timer:** run `supabase/schedule.sql`. It uses **pg_cron**, which calls the function **every 5 minutes**.
-5. **Connect the app to Supabase:** I gave Claude the **Project ID** and the **publishable key**. The publishable key is safe to be public. Claude put both into `config.js`.
-
-**Errors we hit (good "real life" moment for the video):**
-- `Too small: expected string…`: I clicked Run with an empty editor. Paste the code first!
-- A "destructive operation" warning: harmless here (it only says `drop policy if exists`).
-- `No key set vapidDetails.publicKey`: new Supabase projects name the secret key differently (`SUPABASE_SECRET_KEYS`). Claude **fixed the function code** to handle both names.
-- `permission denied for table app_secrets`: new projects don't auto-grant table access. Fixed with 3 `grant` lines, now also in `setup.sql`.
-
-**Lesson:** Errors are normal. Copy the **exact error text** to Claude, and it finds the cause.
+Claude never asked for my passwords. I always signed in myself.
 
 ---
 
-## Phase 5: Put it online with GitHub (Claude did this for me)
+### Step 5: Set up Supabase (the backend)
+**5a. Create the tables.** In Supabase I opened **SQL Editor**, clicked **+ New**, pasted the code from `supabase/setup.sql` and clicked **Run**. It made 4 tables:
 
-1. Claude **installed Git and GitHub CLI** using `winget`, Windows' built-in installer.
-2. I signed in **once**: `gh auth login` in the terminal, which opened GitHub in my browser and asked me to click Authorize.
-3. Claude then ran:
-   ```powershell
-   gh repo create dashboard --public --description "My Life Dashboard"
-   git init; git add -A; git commit -m "My Life Dashboard..."
-   git remote add origin https://github.com/mukilmm29/dashboard.git
-   git push -u origin main
-   ```
-4. **Turning on GitHub Pages:**
-   ```powershell
-   gh api -X POST repos/mukilmm29/dashboard/pages -f "source[branch]=main" -f "source[path]=/"
-   ```
-   About a minute later, the site was live at **https://mukilmm29.github.io/dashboard/**.
-5. Claude showed each step **live** in the browser panel: the empty repo, then the files, then the build, then the live site.
-
-**Every later change works the same way:**
-```powershell
-git add -A
-git commit -m "what changed"
-git push
-```
-About a minute later, the website updates on all devices.
-
----
-
-## Phase 6: Connect Supabase to Claude (the "connector")
-
-- I clicked **Connect** on the Supabase connector card in Claude and authorized it. No passwords were shared.
-- **Claude could now work on Supabase directly:**
-  - **Run SQL:** it fixed the permissions.
-  - **Check security:** all 4 tables were protected.
-  - **Check the timer:** it was running every 5 minutes and succeeding.
-  - **Deploy the reminder function** itself, with no copy-pasting from me.
-  - **Read the database** to confirm my data synced and my iPhone registered.
-
-**Lesson:** **Connectors** let Claude act inside other services (GitHub, Supabase, Gmail, Notion…) instead of telling you what to click.
-
----
-
-## Phase 7: Laptop and iPhone setup
-
-**On the laptop:**
-1. Open `https://mukilmm29.github.io/dashboard/`, then **⚙️ Settings**, then **Create account**.
-2. A confirmation email arrived. The link opened "site can't be reached", because Supabase's **Site URL** was still `localhost`. The account **was** confirmed anyway, so I just clicked **Sign in**.
-   - *Fix for later:* in Supabase, set **Authentication → URL Configuration → Site URL** to the website address.
-3. It showed **✓ Synced**. Claude checked the database: 6 habits and a 7-day gym plan were saved.
-
-**On the iPhone:**
-1. Open **Safari** at the same link, then **Share → Add to Home Screen**.
-2. Open the app **from the Home Screen icon**. That's required for notifications.
-3. **Settings → Sign in**, using the same account. All my data appeared.
-4. **🔔 Turn on notifications → Allow**, then **Send test notification**. It arrived.
-
----
-
-## Phase 8: Customise the reminders
-
-I asked for: **"tasks + habits in all 3 reminders, workout at lunch and night"**. Claude:
-1. Added 2 new reminder types to the function:
-   - **Check-in:** tasks + habits.
-   - **Check-in + workout:** also shows today's gym exercises left. It's skipped on rest days and before the plan starts.
-2. **Deployed** the function through the Supabase connector.
-3. Updated the app's buttons and **pushed** to GitHub.
-4. **Created my 3 reminders** straight in the database (India time):
-
-| Time | Notification |
+| Table | What it stores |
 |---|---|
-| 🌅 08:00 | ✅ tasks left · 📅 habits to tick |
-| 🍱 13:00 | ✅ tasks left · 📅 habits to tick · 🏋️ workout: X of Y exercises left |
-| 🌙 21:00 | same as lunch |
+| `dashboard` | All my app data (habits, budget, to-dos, gym) |
+| `push_subscriptions` | Which of my devices should get notifications |
+| `reminders` | What to remind me about, and when |
+| `app_secrets` | Secret keys the reminder program uses to send notifications |
+
+It also switched on **Row Level Security (RLS)**, a lock that makes sure **each person can only see their own rows**.
+
+**5b. Create the reminder program.** In Supabase, **Edge Functions → Deploy new function**, I pasted the code from `supabase/send-reminders.ts`, named it `send-reminders`, and turned **Verify JWT** OFF (the program checks who's calling by itself).
+
+**5c. Create the 5-minute timer.** I ran `supabase/schedule.sql` in the SQL Editor. Now Supabase runs the reminder program every 5 minutes.
+
+**5d. Tell the app where my Supabase is.** I gave Claude my **Project ID** and **publishable key**. This key is *meant* to be public; it only lets the app talk to Supabase, and the RLS lock still protects my data. Claude put them into `config.js`.
 
 ---
 
-## Files in the project (what each one does)
+### Step 6: Put the app on GitHub and make it a website
+I asked: *"Can you connect to my GitHub and do this?"* Claude:
+1. **Installed Git and GitHub CLI** (a tool for controlling GitHub from the terminal).
+2. Asked me to **sign in once**. A browser page opened and I clicked **Authorize**.
+3. **Created the repo** `dashboard` on my GitHub account.
+4. **Committed** all the files (a save point named "My Life Dashboard…") and **pushed** them up.
+5. **Turned on GitHub Pages.** About a minute later the website was live.
+6. Showed every step **live** in the browser panel: an empty repo, then files appearing, then the site building, then the live site.
 
-| File | Job |
+---
+
+### Step 7: Connected Supabase to Claude (a connector)
+Instead of me copy-pasting into Supabase, I clicked **Connect** on the Supabase connector in Claude and approved it. Now Claude could, by itself:
+- **Run SQL:** it fixed a permissions problem.
+- **Check security:** all tables were locked properly.
+- **Check the timer:** it was running every 5 minutes.
+- **Update the reminder program.**
+- **Look in the database** to confirm my data and phone were connected.
+
+---
+
+### Step 8: Errors we hit, and how we fixed them
+Errors are normal. Every time, I **copied the exact error** to Claude and it fixed it.
+
+| Error | What it meant | Fix |
+|---|---|---|
+| `Too small: expected string…` | I clicked Run with an empty SQL editor | Paste the code first |
+| "Destructive operation" warning | Supabase warns about any "delete"-type command | Safe here; it only removed an old rule if it existed |
+| `No key set vapidDetails.publicKey` | New Supabase projects name their secret key differently | Claude updated the reminder program |
+| `permission denied for table app_secrets` | New projects don't give table access automatically | Claude ran 3 "grant permission" lines |
+| Confirmation email → "site can't be reached" | Supabase's sign-up link pointed to a test address | Account was confirmed anyway; I just clicked Sign in |
+
+---
+
+### Step 9: Set up my laptop
+1. Opened `https://mukilmm29.github.io/dashboard/` (and bookmarked it).
+2. **⚙️ Settings → Create account** with my email and a new password.
+3. Clicked the confirmation email, came back and clicked **Sign in**.
+4. Saw **✓ Synced**. Claude checked the database and my data was there.
+
+### Step 10: Set up my iPhone
+1. Opened the **same link in Safari**.
+2. **Share button → Add to Home Screen → Add.**
+3. Opened the app **from the Home Screen icon**. Notifications only work this way.
+4. **⚙️ Settings → Sign in** with the same account. All my data appeared.
+5. **🔔 Turn on notifications → Allow.**
+6. **Send test notification.** "✅ Notifications work!" popped up. 🎉
+
+### Step 11: Customised my reminders
+I said: *"tasks + habits in all 3 reminders, workout at lunch and night"*. Claude changed the reminder program, uploaded it, and created them:
+
+| Time | Notification shows |
 |---|---|
-| `index.html` | The whole app: pages, design, charts, sync, AI chat |
-| `config.js` | The Supabase address and public key |
-| `manifest.webmanifest` | Makes it installable: name, icon, full screen |
-| `sw.js` | Background worker: offline cache and receiving notifications |
-| `icons/` | App icons |
-| `supabase/setup.sql` | Creates tables, security rules and permissions |
-| `supabase/send-reminders.ts` | The server program that sends reminders |
-| `supabase/schedule.sql` | The every-5-minutes timer |
-| `SETUP-PHONE.md` | The setup guide |
+| 🌅 08:00 | Tasks left + habits to tick |
+| 🍱 13:00 | Tasks left + habits + workout progress |
+| 🌙 21:00 | Same as lunch |
 
 ---
 
-## Tips I learned (good ending for the video)
+## 4. What's in my GitHub repo, and why
 
-1. **Talk normally.** Typos are fine; Claude understands what you mean.
-2. **Show screenshots** of styles you like, and of errors you get.
-3. **One feature per message.** Test it, then ask for the next.
-4. **Paste the exact error text.** That's the fastest way to a fix.
-5. **Let Claude do the setup:** installing tools, GitHub and connectors. Sign in yourself, and Claude never needs your passwords.
-6. **Ask "why"** whenever something is confusing. It explains.
-7. **Keep secrets secret.** The *publishable* key is safe to share; your **API key and passwords are not**. Blur them in the video!
+There is **one repo**: `github.com/mukilmm29/dashboard`. It does **two jobs at once**:
+1. **It stores the code**, the master copy, with history and a backup.
+2. **It is the website.** GitHub Pages reads these exact files and shows them at `mukilmm29.github.io/dashboard`.
+
+So whenever Claude changes a file and **pushes** it, the website updates by itself about a minute later, on the laptop *and* the phone.
+
+| File / folder | What it is | Why it's needed |
+|---|---|---|
+| `index.html` | The whole app | Everything you see and click |
+| `config.js` | My Supabase address + public key | So the app knows where to log in and save data |
+| `manifest.webmanifest` | App info card | Lets iPhone install it with a name and icon |
+| `sw.js` | Background helper (service worker) | Receives and shows notifications; helps it load fast |
+| `icons/` | App icons | The picture on my Home Screen |
+| `supabase/setup.sql` | Database setup code | Creates the tables and security locks (a copy, in case I ever rebuild) |
+| `supabase/send-reminders.ts` | Reminder program code | A copy of what runs on Supabase |
+| `supabase/schedule.sql` | Timer setup code | A copy of the every-5-minutes timer |
+| `SETUP-PHONE.md` | Setup instructions | A guide to redo the setup |
+| `HOW-I-BUILT-THIS.md` | This document | To remember the workflow and make my video |
+
+**Why the `supabase/` files are on GitHub too:** the real versions live in Supabase, but keeping copies on GitHub means they're **backed up** and I could rebuild everything from scratch.
+
+**Is it safe that the repo is public?** Yes. There are no passwords or secret keys in it. The Supabase "publishable" key is designed to be public, and my data is protected by the login and the RLS lock.
 
 ---
 
-## Does the app need my Claude subscription to keep running?
+## 5. Do I need Claude to keep using the app?
 
-**No.** The app runs on GitHub Pages and Supabase, both free, independent of Claude:
-- The website, sync and reminders keep working without Claude.
-- The **in-app AI chat** uses a separate **Claude API key**, which is billed separately on console.anthropic.com. It's not part of the Claude subscription.
-- I only need Claude Code to **make new changes**. Without it, I can still edit the files by hand and `git push`.
-- One thing to watch: free Supabase projects can be **paused after a period of inactivity**. If the app ever stops syncing, open the Supabase dashboard and click **Restore project**.
+**No.** The app runs on **GitHub + Supabase**, both free, independent of Claude.
+- Website, sync and reminders keep working without Claude.
+- The **AI chat inside the app** uses its own API key, paid separately. It's not my Claude subscription.
+- I only need Claude Code to **make changes** to the app.
+- Free Supabase projects can be **paused** if unused for a long time. If syncing stops, open supabase.com and click **Restore project**.
+
+---
+
+## 6. Tips I learned (for the end of the video)
+
+1. **Talk normally.** Typos are fine.
+2. **Show screenshots** of styles you like, and of errors.
+3. **One feature per message.** Check it, then ask for more.
+4. **Paste the exact error.** That's the fastest fix.
+5. **Let Claude do the boring setup:** installing tools, GitHub, connectors.
+6. **You sign in yourself.** Never type passwords into the chat.
+7. **Ask "what does this mean?"** whenever you're lost.
+8. **Blur secrets in videos:** your email, API keys, passwords.
