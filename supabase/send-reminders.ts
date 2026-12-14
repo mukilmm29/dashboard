@@ -22,23 +22,36 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
 // Server-side client: can read every row (needed to send everyone's reminders).
-const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+// Newer projects provide the secret key in SUPABASE_SECRET_KEYS (a JSON list); older ones in SUPABASE_SERVICE_ROLE_KEY.
+function secretKey(): string {
+  try {
+    const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}");
+    if (keys.default) return keys.default;
+    const first = Object.values(keys)[0];
+    if (typeof first === "string") return first;
+  } catch { /* fall through */ }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+}
+const db = createClient(Deno.env.get("SUPABASE_URL")!, secretKey());
 
 // ---------- notification keys (VAPID) ----------
 async function setupKeys(): Promise<string> {
   const read = async () => {
-    const { data } = await db.from("app_secrets").select("name,value").in("name", ["vapid_public", "vapid_private"]);
-    const get = (n: string) => data?.find((r) => r.name === n)?.value as string | undefined;
+    const { data, error } = await db.from("app_secrets").select("name,value").in("name", ["vapid_public", "vapid_private"]);
+    if (error) throw new Error("Database read failed: " + error.message);
+    const get =(n: string) => data?.find((r) => r.name === n)?.value as string | undefined;
     return { pub: get("vapid_public"), priv: get("vapid_private") };
   };
   let k = await read();
   if (!k.pub || !k.priv) {
     const fresh = webpush.generateVAPIDKeys();
-    await db.from("app_secrets").upsert(
+    const { error } = await db.from("app_secrets").upsert(
       [{ name: "vapid_public", value: fresh.publicKey }, { name: "vapid_private", value: fresh.privateKey }],
       { onConflict: "name", ignoreDuplicates: true },
     );
+    if (error) throw new Error("Database write failed: " + error.message);
     k = await read(); // re-read, in case two requests raced
+    if (!k.pub || !k.priv) throw new Error("Notification keys could not be saved");
   }
   webpush.setVapidDetails("mailto:reminders@example.com", k.pub!, k.priv!);
   return k.pub!;
