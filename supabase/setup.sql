@@ -33,7 +33,7 @@ create policy "own devices" on public.push_subscriptions
 create table if not exists public.reminders (
   id        uuid primary key default gen_random_uuid(),
   user_id   uuid not null default auth.uid() references auth.users on delete cascade,
-  kind      text not null default 'custom',            -- gym | todos | habits | custom
+  kind      text not null default 'custom',            -- daily | daily_gym | gym | todos | habits | custom
   time      text not null,                             -- 'HH:MM' in your local time
   days      int[] not null default '{0,1,2,3,4,5,6}',  -- 0 = Monday … 6 = Sunday
   message   text not null default '',

@@ -107,6 +107,35 @@ async function buildMessage(r: any, L: ReturnType<typeof localNow>): Promise<Msg
       url: "./index.html#today",
     };
   }
+  // Combined check-in: tasks + habits (+ today's workout for "daily_gym")
+  if (r.kind === "daily" || r.kind === "daily_gym") {
+    const lines: string[] = [];
+    // deno-lint-ignore no-explicit-any
+    const list: any[] = (d.todos || {})[L.date] || [];
+    const left = list.filter((t) => !t.done);
+    if (!list.length) lines.push("✅ No tasks yet. Plan your day");
+    else if (left.length) lines.push(`✅ ${left.length} task${left.length > 1 ? "s" : ""} left: ${left.slice(0, 3).map((t) => t.text).join(" · ")}${left.length > 3 ? " …" : ""}`);
+    else lines.push("✅ All tasks done 🎉");
+    const ticked = (d.checks || {})[L.date] || {};
+    // deno-lint-ignore no-explicit-any
+    const habitsLeft = (d.habits || []).filter((h: any) => !ticked[h.id]);
+    // deno-lint-ignore no-explicit-any
+    lines.push(habitsLeft.length ? `📅 Habits to tick: ${habitsLeft.map((h: any) => h.name).join(", ")}` : "📅 All habits ticked 🎉");
+    if (r.kind === "daily_gym") {
+      const g = d.gym, day = g?.days?.[L.dow];
+      if (g && L.date >= g.start && day && !/rest/i.test(day.title)) {
+        // deno-lint-ignore no-explicit-any
+        const ex = (day.ex || []).filter((e: any) => e.name);
+        const log = (g.log || {})[L.date] || {};
+        // deno-lint-ignore no-explicit-any
+        const exLeft = ex.filter((e: any) => !(log[e.id] && log[e.id].done)).length;
+        lines.push(exLeft ? `🏋️ ${day.title}: ${exLeft} of ${ex.length} exercises left` : `🏋️ ${day.title}: done 💪`);
+      }
+    }
+    const h = Math.floor(L.mins / 60);
+    const title = h < 12 ? "🌅 Morning check-in" : h < 17 ? "🍱 Lunch check-in" : "🌙 Night check-in";
+    return { title, body: lines.join("\n"), url: "./index.html#today" };
+  }
   if (r.kind === "habits") {
     const habits = d.habits || [];
     const ticked = (d.checks || {})[L.date] || {};

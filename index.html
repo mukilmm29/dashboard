@@ -760,7 +760,7 @@ let rem = { list: null, loading: false, msg: '' };
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
 const standalone = () => window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && location.protocol === 'https:';
-const REM_KINDS = { gym: '🏋️ Gym day (skips rest days)', todos: "✅ To-dos left today", habits: '📅 Habits not ticked', custom: '⏰ Custom message' };
+const REM_KINDS = { daily: '☀️ Check-in: tasks + habits', daily_gym: '💪 Check-in: tasks + habits + workout', gym: '🏋️ Gym day (skips rest days)', todos: "✅ To-dos left today", habits: '📅 Habits not ticked', custom: '⏰ Custom message' };
 const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 function renderSettings() {
@@ -807,9 +807,9 @@ function renderSettings() {
     </table></div>` : '<div class="empty">No reminders yet. Add some below.</div>') + `
     <div class="addrow"><span class="muted">Add:</span>
       ${rem.list.length ? '' : `<button class="btn primary" onclick="addDailyThree()">⭐ Morning + Lunch + Night</button>`}
-      <button class="btn" onclick="addRem('gym','08:00',[0,1,2,3,4,5,6])">🌅 Morning 8:00 (today's workout)</button>
-      <button class="btn" onclick="addRem('todos','13:00',[0,1,2,3,4,5,6])">🍱 Lunch 13:00 (to-dos left)</button>
-      <button class="btn" onclick="addRem('habits','21:00',[0,1,2,3,4,5,6])">🌙 Night 21:00 (habits to tick)</button>
+      <button class="btn" onclick="addRem('daily','08:00',[0,1,2,3,4,5,6])">🌅 Morning 8:00 (tasks + habits)</button>
+      <button class="btn" onclick="addRem('daily_gym','13:00',[0,1,2,3,4,5,6])">🍱 Lunch 13:00 (+ workout)</button>
+      <button class="btn" onclick="addRem('daily_gym','21:00',[0,1,2,3,4,5,6])">🌙 Night 21:00 (+ workout)</button>
       <button class="btn" onclick="addRem('custom','10:00',[0,1,2,3,4],'Send job applications')">⏰ Custom</button></div>
     <div class="muted" style="font-size:12px;margin-top:8px">Reminders are checked every 5 minutes, so they can arrive up to 5 minutes late. Time zone: ${esc(Intl.DateTimeFormat().resolvedOptions().timeZone)}. ${esc(rem.msg)}</div>`;
   }
@@ -876,9 +876,9 @@ async function addRem(kind, time, days, message = '') {
 async function addDailyThree() {   // your 3 daily reminders in one click
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone, all = [0, 1, 2, 3, 4, 5, 6];
   const { error } = await sb.from('reminders').insert([
-    { kind: 'gym', time: '08:00', days: all, tz },
-    { kind: 'todos', time: '13:00', days: all, tz },
-    { kind: 'habits', time: '21:00', days: all, tz },
+    { kind: 'daily', time: '08:00', days: all, tz },
+    { kind: 'daily_gym', time: '13:00', days: all, tz },
+    { kind: 'daily_gym', time: '21:00', days: all, tz },
   ]);
   rem.msg = error ? '⚠️ ' + error.message : ''; loadReminders();
 }
