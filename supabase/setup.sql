@@ -54,6 +54,13 @@ create table if not exists public.app_secrets (
 );
 alter table public.app_secrets enable row level security;
 
--- 5) Tools needed for the every-5-minutes reminder check (step 3 of the guide)
+-- 5) Permissions. Newer Supabase projects don't grant these automatically.
+--    Signed-in people: their own rows only (enforced by the RLS policies above).
+--    The server (service_role): everything, including app_secrets.
+grant usage on schema public to authenticated, service_role;
+grant select, insert, update, delete on public.dashboard, public.push_subscriptions, public.reminders to authenticated, service_role;
+grant select, insert, update, delete on public.app_secrets to service_role;
+
+-- 6) Tools needed for the every-5-minutes reminder check (step 3 of the guide)
 create extension if not exists pg_cron;
 create extension if not exists pg_net;
