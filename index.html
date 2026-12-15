@@ -173,6 +173,26 @@ input.w{width:74px;text-align:center;background:var(--panel2);padding:8px 6px;fo
 .sched .tm{width:74px;flex-shrink:0;font-weight:700;font-size:14px}
 .sched .bar2{width:3px;align-self:stretch;border-radius:3px;background:var(--c)}
 
+/* ---- toast (undo), celebration, rest timer, streaks ---- */
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;visibility:hidden;pointer-events:none;background:#2c2c2e;color:#fff;border-radius:14px;padding:12px 14px 12px 18px;display:flex;align-items:center;gap:16px;
+  box-shadow:0 10px 30px #000a;z-index:80;transition:transform .25s ease,opacity .25s,visibility .25s;font-weight:600;font-size:15px;max-width:calc(100vw - 32px)}
+#toast.show{transform:translate(-50%,0);opacity:1;visibility:visible;pointer-events:auto}
+#toast button{all:unset;cursor:pointer;color:var(--green);font-weight:700;padding:4px 6px}
+#restbar{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;visibility:hidden;pointer-events:none;width:min(420px,calc(100vw - 32px));background:#1c1c1f;border:1px solid var(--line);border-radius:18px;
+  padding:12px 12px 12px 18px;display:flex;align-items:center;gap:12px;z-index:75;overflow:hidden;transition:transform .25s ease,opacity .25s,visibility .25s;box-shadow:0 10px 30px #000a}
+#restbar.show{transform:translate(-50%,0);opacity:1;visibility:visible;pointer-events:auto}
+#restbar .rfill{position:absolute;left:0;top:0;bottom:0;background:#30d15826;transition:width .25s linear;z-index:-1}
+#restbar .rl{color:var(--muted);font-weight:600}
+#restbar b{font-size:22px;font-variant-numeric:tabular-nums;flex:1}
+#restbar button{all:unset;cursor:pointer;background:#2c2c2e;border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px}
+.restrow{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+.streak{color:var(--orange);font-weight:600}
+.pr{display:inline-block;background:#30d15826;color:var(--green);font-size:11px;font-weight:800;padding:1px 6px;border-radius:6px;margin-left:6px;vertical-align:1px}
+.safe{margin-top:8px;font-size:14px;color:#d0d0d5}
+.confetti{position:fixed;top:-12px;width:8px;height:14px;border-radius:2px;z-index:90;pointer-events:none;animation:fall var(--d) cubic-bezier(.2,.6,.4,1) forwards}
+@keyframes fall{to{transform:translate(var(--x),105vh) rotate(var(--r));opacity:.9}}
+@media (prefers-reduced-motion:reduce){.confetti{display:none}}
+
 /* ---- settings ---- */
 .daybtn{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;margin-right:2px;padding:0}
 .daybtn.on{background:#fff;border-color:#fff;color:#000}
@@ -217,7 +237,8 @@ body.widget main{padding:16px}
     -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
   .navbtn{flex-direction:column;gap:3px;padding:4px 6px;border-radius:0;background:none!important;flex:1;justify-content:center}
   .navbtn span.lbl{display:block;font-size:10px;font-weight:600}
-  main{padding:calc(20px + env(safe-area-inset-top)) 16px calc(100px + env(safe-area-inset-bottom))}
+  main{padding:calc(20px + env(safe-area-inset-top)) 16px calc(160px + env(safe-area-inset-bottom))}  /* room so the AI button never covers the last row */
+  #toast,#restbar{bottom:calc(150px + env(safe-area-inset-bottom))}
   h1{font-size:34px}
   .head{margin-bottom:18px}
   .card{border-radius:18px;padding:16px}
@@ -259,6 +280,8 @@ body.widget main{padding:16px}
 </nav>
 <main id="app"></main>
 <div id="sheet"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="restbar" role="timer" aria-live="polite"></div>
 
 <button id="chatFab" onclick="toggleChat()" title="Ask AI" aria-label="Ask AI"><svg class="i" viewBox="0 0 24 24"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/><path d="M18.5 16v4M16.5 18h4"/></svg></button>
 <div id="chatPanel" class="hidden">
@@ -466,11 +489,74 @@ function render() {
   else html = renderToday(page === 'widget');
   app.innerHTML = `<div class="page">${html}</div>`;
   if (page === 'timetable') ttAfterRender();
+  if (page === 'today') celebrateCheck(); else view.prevTodayPct = null;
 }
 window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
 // if the widget window and main window are both open, keep them in sync
 window.addEventListener('storage', e => { if (e.key === KEY) { S = load(); render(); } });
 function update() { save(); render(); }
+
+/* ---- small popup at the bottom, with an optional Undo (like Gmail / Things) ---- */
+let toastTimer, toastUndoFn = null;
+function toast(msg, undoFn) {
+  const el = document.getElementById('toast');
+  toastUndoFn = undoFn || null;
+  el.innerHTML = `<span>${esc(msg)}</span>${undoFn ? '<button onclick="toastUndo()">Undo</button>' : ''}`;
+  el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), undoFn ? 5000 : 2500);
+}
+function toastUndo() { const f = toastUndoFn; toastUndoFn = null; document.getElementById('toast').classList.remove('show'); if (f) f(); }
+// run a delete, and offer Undo for 5 seconds instead of asking "are you sure?"
+function undoable(msg, fn) { const snap = JSON.stringify(S); fn(); update(); toast(msg, () => { S = JSON.parse(snap); update(); }); }
+
+/* ---- a burst of confetti when everything for today is done ---- */
+function confetti() {
+  const cols = ['#30d158', '#0a84ff', '#ff9f0a', '#bf5af2', '#ff375f', '#64d2ff', '#ffd60a'];
+  for (let i = 0; i < 70; i++) {
+    const c = document.createElement('div'); c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw'; c.style.background = cols[i % cols.length];
+    c.style.setProperty('--x', (Math.random() * 160 - 80) + 'px'); c.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg');
+    c.style.setProperty('--d', (1.6 + Math.random() * 1.4) + 's'); c.style.animationDelay = Math.random() * .3 + 's';
+    document.body.appendChild(c); setTimeout(() => c.remove(), 3500);
+  }
+}
+
+/* ---- streak: weeks in a row a habit hit its weekly goal (this week counts once it's hit) ---- */
+function habitStreak(h) {
+  const met = m => [...Array(7)].filter((_, i) => isOn(ymd(addDays(m, i)), h.id)).length >= h.target;
+  let mon = mondayOf(new Date()), n = met(mon) ? 1 : 0;
+  for (mon = addDays(mon, -7); n < 520 && met(mon); mon = addDays(mon, -7)) n++;
+  return n;
+}
+const streakTxt = h => { const n = habitStreak(h); return n ? ` · <span class="streak">🔥 ${n} week${n > 1 ? 's' : ''}</span>` : ''; };
+
+/* ---- workout rest timer (counts down, beeps at the end) ---- */
+let rest = null, restT, actx;
+function beep() {
+  try { [0, .25, .5].forEach(t => { const o = actx.createOscillator(), g = actx.createGain(), at = actx.currentTime + t;
+    o.frequency.value = 880; g.gain.setValueAtTime(.3, at); g.gain.exponentialRampToValueAtTime(.001, at + .2);
+    o.connect(g).connect(actx.destination); o.start(at); o.stop(at + .2); }); } catch (e) {}
+}
+function startRest(sec) {
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) {}   // sound must be unlocked by a tap on iPhone
+  rest = { end: Date.now() + sec * 1000, total: sec }; tickRest();
+}
+function addRest(s) { if (rest) { rest.end += s * 1000; rest.total += s; tickRest(); } }
+function stopRest() { rest = null; clearTimeout(restT); document.getElementById('restbar').classList.remove('show'); }
+function tickRest() {
+  const el = document.getElementById('restbar'); clearTimeout(restT);
+  if (!rest) return;
+  const left = Math.max(0, Math.ceil((rest.end - Date.now()) / 1000));
+  if (left <= 0) {
+    beep(); if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    el.innerHTML = `<span class="rl">Rest over</span><b>Next set 💪</b><button onclick="stopRest()">OK</button>`;
+    rest = null; restT = setTimeout(stopRest, 8000); return;
+  }
+  el.innerHTML = `<div class="rfill" style="width:${(1 - left / rest.total) * 100}%"></div><span class="rl">Rest</span><b>${Math.floor(left / 60)}:${pad(left % 60)}</b>
+    <button onclick="addRest(30)">+30s</button><button onclick="stopRest()" aria-label="Stop timer">✕</button>`;
+  el.classList.add('show');
+  restT = setTimeout(tickRest, 250);
+}
 
 /* =====================================================================
    PAGE – HABITS (weekly tracker)
@@ -519,7 +605,7 @@ function renderWeek() {
       <span class="muted hide-phone">/ week</span>
       <button class="btn ghost" onclick="delHabit('${h.id}')" aria-label="Delete">✕</button></div>`
     : `<div class="row hrow">
-      <div class="grow"><b>${esc(h.name)}</b><small>${per[i]} of ${h.target} this week${per[i] >= h.target ? ' · <span class="ok">done</span>' : ''}</small></div>
+      <div class="grow"><b>${esc(h.name)}</b><small>${per[i]} of ${h.target} this week${per[i] >= h.target && isCurrent ? ' · <span class="ok">goal hit</span>' : ''}${isCurrent ? streakTxt(h) : ''}</small></div>
       <div class="days">${keys.map((k, j) => `<button class="d ${isOn(k, h.id) ? 'on' : ''} ${k === today ? 'now' : ''} ${k > today ? 'fut' : ''}" onclick="toggleCheck('${k}','${h.id}')" aria-label="${esc(h.name)} ${fmtDay(days[j], { weekday: 'long' })}">${L[j]}</button>`).join('')}</div></div>`).join('');
 
   return `
@@ -535,7 +621,7 @@ function weekShift(n) { view.week = addDays(view.week, 7 * n); render(); }
 function toggleCheck(k, id) { S.checks[k] = S.checks[k] || {}; if (S.checks[k][id]) delete S.checks[k][id]; else S.checks[k][id] = true; update(); }
 function setHabit(id, f, v) { const h = S.habits.find(x => x.id === id); if (!h) return; h[f] = f === 'target' ? Math.max(1, Math.min(7, Math.round(num(v)) || 1)) : v; update(); }
 function addHabit() { S.habits.push({ id: uid(), emoji: '⭐', name: 'New habit', target: 3, color: PALETTE[S.habits.length % PALETTE.length] }); update(); }
-function delHabit(id) { const h = S.habits.find(x => x.id === id); if (confirm(`Delete "${h.name}" and all its ticks?`)) { S.habits = S.habits.filter(x => x.id !== id); update(); } }
+function delHabit(id) { const h = S.habits.find(x => x.id === id); undoable(`"${h.name}" deleted`, () => { S.habits = S.habits.filter(x => x.id !== id); }); }
 
 /* =====================================================================
    PAGE – MONEY (one budget per month)
@@ -599,6 +685,8 @@ function renderBudget() {
       <div class="eyebrow">Left to spend</div>
       <div class="big ${left < 0 ? 'over' : ''}" style="margin-top:6px">${money(left)}</div>
       <div class="sub">${income ? `${usedPct}% of ${money(income)} used${num(B.savingsGoal) ? ' · ' + money(num(B.savingsGoal)) + ' saved' : ''}` : 'Tap Edit to set your monthly income'}</div>
+      ${isNow && income && left > 0 ? (() => { const t = new Date(), dl = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate() - t.getDate() + 1;
+        return `<div class="safe">That's about <span style="font-weight:700;color:#fff">${money(Math.floor(left / dl))}</span> a day for the next ${dl} day${dl > 1 ? 's' : ''}</div>`; })() : ''}
       <div style="margin-top:14px">${bar(usedPct, usedPct > 100 ? 'var(--red)' : usedPct > 85 ? 'var(--orange)' : '')}</div></div>
       <div class="hide-phone">${donut(segs, 128, 14)}</div></div>`;
 
@@ -644,19 +732,20 @@ function setMonth(f, v) { B()[f] = fromShow(v); update(); }
 function setFixed(id, f, v) { const x = B().fixed.find(x => x.id === id); x[f] = f === 'amount' ? fromShow(v) : v; update(); }
 function toggleFixed(id) { const x = B().fixed.find(x => x.id === id); x.paid = !x.paid; update(); }
 function addFixed() { B().fixed.push({ id: uid(), name: 'New bill', amount: 0, paid: false }); update(); }
-function delFixed(id) { B().fixed = B().fixed.filter(x => x.id !== id); update(); }
+function delFixed(id) { undoable('Bill deleted', () => { B().fixed = B().fixed.filter(x => x.id !== id); }); }
 function setCat(id, f, v) { const x = B().cats.find(x => x.id === id); x[f] = f === 'limit' ? fromShow(v) : v; update(); }
 function addCat() { const b = B(); b.cats.push({ id: uid(), name: 'New category', limit: 0, color: PALETTE[b.cats.length % PALETTE.length] }); update(); }
-function delCat(id) { const b = B(), c = b.cats.find(x => x.id === id); if (confirm(`Delete "${c.name}" and its spends for this month?`)) { b.cats = b.cats.filter(x => x.id !== id); b.tx = b.tx.filter(t => t.catId !== id); update(); } }
+function delCat(id) { const b = B(), c = b.cats.find(x => x.id === id); undoable(`"${c.name}" deleted`, () => { b.cats = b.cats.filter(x => x.id !== id); b.tx = b.tx.filter(t => t.catId !== id); }); }
 function addTx() {
   const amt = fromShow(document.getElementById('txAmt').value);
   if (!amt) { document.getElementById('txAmt').focus(); return; }
   const cat = document.getElementById('txCat').value, isNow = view.month === todayKey().slice(0, 7);
   B().tx.push({ id: uid(), date: isNow ? todayKey() : view.month + '-01', catId: cat, amount: amt, note: document.getElementById('txNote').value.trim() });
   update();
+  toast(`Added ${money(amt)} to ${(B().cats.find(c => c.id === cat) || {}).name || 'spending'}`);
   document.getElementById('txCat').value = cat;
 }
-function delTx(id) { B().tx = B().tx.filter(t => t.id !== id); update(); }
+function delTx(id) { undoable('Spend deleted', () => { B().tx = B().tx.filter(t => t.id !== id); }); }
 
 /* =====================================================================
    PAGE – WORKOUT (weekly plan + tracker + how-to videos)
@@ -666,6 +755,10 @@ const isRest = d => /rest/i.test(d.title);
 const ytId = url => (String(url || '').match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/) || [])[1];
 const gLog = (k, id) => (S.gym.log[k] && S.gym.log[k][id]) || {};
 const realEx = d => d.ex.filter(e => e.name || e.group);
+function bestWeight(id, before) {   // heaviest weight logged for this exercise before a date
+  return Math.max(0, ...Object.keys(S.gym.log).filter(k => k < before).map(k => parseFloat((S.gym.log[k][id] || {}).w) || 0));
+}
+const isPR = (id, k) => { const w = parseFloat(gLog(k, id).w) || 0, b = bestWeight(id, k); return b > 0 && w > b; };
 function lastWeight(id, before) {
   const k = Object.keys(S.gym.log).filter(k => k < before && S.gym.log[k][id] && S.gym.log[k][id].w).sort().pop();
   return k ? S.gym.log[k][id].w : '';
@@ -703,7 +796,7 @@ function renderGym() {
       <button class="btn ghost" onclick="delEx('${e.id}')" aria-label="Delete">✕</button></div>`;
     return `<div class="row">
       <button class="chk ${L.done ? 'on' : ''}" onclick="gymTick('${dk}','${e.id}')" aria-label="Done"></button>
-      <div class="grow"><b class="wrap">${esc(e.name || e.group || 'Exercise')}</b><small>${[e.group, e.sets].filter(x => x && x !== '-').map(esc).join(' · ')}</small></div>
+      <div class="grow"><b class="wrap">${esc(e.name || e.group || 'Exercise')}${isPR(e.id, dk) ? '<span class="pr">NEW BEST</span>' : ''}</b><small>${[e.group, e.sets].filter(x => x && x !== '-').map(esc).join(' · ')}</small></div>
       ${st.rest ? '' : `<input class="w" inputmode="decimal" value="${esc(L.w || '')}" placeholder="${esc(lastWeight(e.id, dk) || 'kg')}" title="Weight used (grey = last time)" onchange="gymWeight('${dk}','${e.id}',this.value)">`}
       ${howTo(e)}</div>`; }).join('');
 
@@ -722,6 +815,7 @@ function renderGym() {
       : `<h2>${esc(D.title)}</h2>`}
     ${st.rest || ed ? '' : `<div style="display:flex;justify-content:space-between;margin:12px 0 8px" class="muted"><span>${st.done} of ${st.total} done</span><span>${st.total ? Math.round(st.done / st.total * 100) : 0}%</span></div>${bar(st.total ? st.done / st.total * 100 : 0)}`}
     ${D.note && !ed ? `<div class="muted" style="margin-top:12px;font-size:14px">${esc(D.note)}</div>` : ''}
+    ${st.rest || ed ? '' : `<div class="restrow"><span class="muted" style="font-size:14px;margin-right:4px">Rest timer</span>${[[60, '1:00'], [90, '1:30'], [120, '2:00'], [180, '3:00']].map(([s, l]) => `<button class="btn sm" onclick="startRest(${s})">${l}</button>`).join('')}</div>`}
     ${ed ? `<input class="field" style="width:100%;margin-top:8px" value="${esc(D.note)}" placeholder="Note for this day" onchange="setGymDay('note',this.value)">` : ''}
   </div>
   <div class="card list">${rows || '<div class="empty">No exercises.</div>'}</div>
@@ -732,10 +826,13 @@ function setGymStart(v) { if (v) { S.gym.start = ymd(mondayOf(parse(v))); view.g
 const gDay = () => S.gym.days[view.gymDay];
 const findEx = id => { for (const d of S.gym.days) { const e = d.ex.find(x => x.id === id); if (e) return [d, e]; } return []; };
 function gymTick(k, id) { const L = S.gym.log; L[k] = L[k] || {}; L[k][id] = L[k][id] || {}; L[k][id].done = !L[k][id].done; update(); }
-function gymWeight(k, id, v) { const L = S.gym.log; L[k] = L[k] || {}; L[k][id] = L[k][id] || {}; L[k][id].w = v.trim(); update(); }
+function gymWeight(k, id, v) {
+  const L = S.gym.log; L[k] = L[k] || {}; L[k][id] = L[k][id] || {}; L[k][id].w = v.trim(); update();
+  if (isPR(id, k)) toast(`New best on ${findEx(id)[1]?.name || 'this exercise'}! 💪`);
+}
 function setEx(id, f, v) { findEx(id)[1][f] = v; update(); }
 function addEx() { gDay().ex.push({ id: uid(), group: '', name: '', sets: '', video: '' }); update(); }
-function delEx(id) { const [d] = findEx(id); d.ex = d.ex.filter(x => x.id !== id); update(); }
+function delEx(id) { undoable('Exercise deleted', () => { const [d] = findEx(id); d.ex = d.ex.filter(x => x.id !== id); }); }
 function setGymDay(f, v) { gDay()[f] = v; update(); }
 function setVideo(id) { const e = findEx(id)[1]; const v = prompt('Paste a YouTube link for "' + (e.name || 'this exercise') + '" (leave empty to remove):', e.video || ''); if (v !== null) { e.video = v.trim(); update(); } }
 
@@ -975,12 +1072,20 @@ function renderTimetable() {
       <div class="ttgutter">${[...Array(TT_END - TT_START)].map((_, i) => `<span style="top:${i * HOUR_PX}px">${i ? hm(new Date(2000, 0, 1, TT_START + i)).replace(':00', '') : ''}</span>`).join('')}</div>
       ${colHTML}</div></div>
   </div>
-  <div class="muted" style="font-size:13px;margin-top:10px">Tap an empty time to add. Times follow your phone's time zone automatically.</div>`;
+  <div class="muted" style="font-size:13px;margin-top:10px">Tap an empty time to add · swipe to change ${tt.mode === 'week' ? 'week' : 'day'}. Times follow your phone's time zone.</div>`;
 }
 function ttAfterRender() {   // scroll the grid to a sensible hour (or back to where you were)
   const b = document.getElementById('ttbody'); if (!b) return;
   b.scrollTop = view.tt.scroll != null ? view.tt.scroll : Math.max(0, (Math.max(7, new Date().getHours() - 1) - TT_START) * HOUR_PX);
   b.onscroll = () => { view.tt.scroll = b.scrollTop; };
+  // swipe left / right to go to the next / previous day (or week)
+  let sx = null, sy = 0;
+  b.ontouchstart = e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; };
+  b.ontouchend = e => {
+    if (sx == null) return;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) { e.preventDefault(); ttShift(dx < 0 ? 1 : -1); }
+  };
 }
 function ttShift(n) {
   if (n === 0) view.tt.date = todayKey();
@@ -1038,10 +1143,13 @@ function saveEvent() {
   closeSheet(); update();
 }
 function deleteEvent(which) {
-  const e = S.events.find(x => x.id === sheetState.id);
-  if (which === 'one') { e.skip = [...(e.skip || []), sheetState.occKey]; }
-  else S.events = S.events.filter(x => x !== e);
-  closeSheet(); update();
+  const id = sheetState.id, occKey = sheetState.occKey, e = S.events.find(x => x.id === id);
+  closeSheet();
+  undoable(which === 'one' ? 'This one deleted' : `"${e.title}" deleted`, () => {
+    const ev = S.events.find(x => x.id === id);
+    if (which === 'one') ev.skip = [...(ev.skip || []), occKey];
+    else S.events = S.events.filter(x => x.id !== id);
+  });
 }
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && sheetState) closeSheet(); });
 
@@ -1056,6 +1164,7 @@ function renderToday(widget) {
   const w = gymToday(), train = w.state === 'train' && w.total > 0, wDone = train && w.done === w.total;
   const total = list.length + H.length + (train ? 1 : 0), done = tDone + hDone + (wDone ? 1 : 0);
   const pct = total ? Math.round(done / total * 100) : 0, left = total - done;
+  if (!widget) view.todayPct = pct;
   const hour = new Date().getHours();
   const hello = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   const older = Object.keys(S.todos).filter(x => x < k && S.todos[x].some(t => !t.done));
@@ -1083,27 +1192,33 @@ function renderToday(widget) {
 
   <div class="sec" style="margin-top:22px"><h3>Schedule</h3><button class="btn link" onclick="view.tt.date=todayKey();go('timetable')">Timetable ›</button></div>
   <div class="card list">${(() => { const now = new Date(), occ = dayOccurrences(now).filter(o => o.en > now);
-    return occ.map(o => `<div class="sched" style="--c:${o.e.color || EV_COLORS[0]};cursor:pointer" onclick="openEvent('${o.e.id}','${o.key || ''}')">
-      <span class="bar2"></span><span class="tm">${hm(o.s)}</span><div class="grow"><b>${esc(o.e.title)}</b><small>${o.s <= now ? '<span class="ok">Now</span> · ' : ''}until ${hm(o.en)}${o.e.notes ? ' · ' + esc(o.e.notes) : ''}</small></div></div>`).join('')
+    const soon = o => { const m = Math.round((o.s - now) / 6e4); return m < 60 ? `in ${m} min` : `in ${Math.floor(m / 60)}h${m % 60 ? ' ' + (m % 60) + 'm' : ''}`; };
+    return occ.map((o, i) => `<div class="sched" style="--c:${o.e.color || EV_COLORS[0]};cursor:pointer" onclick="openEvent('${o.e.id}','${o.key || ''}')">
+      <span class="bar2"></span><span class="tm">${hm(o.s)}</span><div class="grow"><b>${esc(o.e.title)}</b><small>${o.s <= now ? '<span class="ok">Now</span> · ' : i === 0 || occ[0].s <= now && i === 1 ? `<span class="warn">${soon(o)}</span> · ` : ''}until ${hm(o.en)}${o.e.notes ? ' · ' + esc(o.e.notes) : ''}</small></div></div>`).join('')
       || `<div class="empty" style="padding:16px 0">Nothing else scheduled today. <button class="btn link" style="padding:0" onclick="go('timetable')">Add something</button></div>`; })()}</div>
 
-  <button class="workout card" onclick="go('gym')">
+  <div class="sec"><h3>Tasks</h3>${tDone ? `<button class="btn link" onclick="clearDone()">Clear done</button>` : `<span class="muted">${list.length ? `${tDone} of ${list.length}` : ''}</span>`}</div>
+  <div class="card">${tasks}
+    ${olderCount ? `<button class="btn link" style="margin-top:6px" onclick="carryOver()">Bring over ${olderCount} unfinished from earlier</button>` : ''}</div>
+
+  <div class="sec"><h3>Habits</h3><span class="muted">${hDone} of ${H.length}</span></div>
+  <div class="card list">${H.map((h, i) => `<button class="row" onclick="toggleCheck('${k}','${h.id}')">
+      <span class="chk ${isOn(k, h.id) ? 'on' : ''}"></span>
+      <span class="grow"><b>${esc(h.name)}</b><small>${per[i]} of ${h.target} this week${streakTxt(h)}</small></span></button>`).join('') || '<div class="empty">No habits yet. Add them on the Habits page.</div>'}</div>
+
+  <button class="workout card" style="margin-top:22px" onclick="go('gym')">
     <div style="display:flex;align-items:center;gap:14px">
       <div class="grow"><div class="eyebrow">Workout</div>
         <b style="font-size:18px;font-weight:700;display:block;margin-top:2px">${w.state === 'before' ? 'Plan starts ' + fmtDay(w.start, { weekday: 'long' }) : esc(w.title)}</b>
         <small class="muted">${w.state === 'before' ? `${w.days} day${w.days > 1 ? 's' : ''} to go` : w.state === 'rest' ? 'Rest and recover' : `${w.done} of ${w.total} exercises done`}</small></div>
       <span class="muted" style="font-size:22px">›</span></div>
     ${train ? `<div style="margin-top:12px">${bar(w.done / w.total * 100)}</div>` : ''}
-  </button>
-
-  <div class="sec"><h3>Habits</h3><span class="muted">${hDone} of ${H.length}</span></div>
-  <div class="card list">${H.map((h, i) => `<button class="row" onclick="toggleCheck('${k}','${h.id}')">
-      <span class="chk ${isOn(k, h.id) ? 'on' : ''}"></span>
-      <span class="grow"><b>${esc(h.name)}</b><small>${per[i]} of ${h.target} this week</small></span></button>`).join('') || '<div class="empty">No habits yet. Add them on the Habits page.</div>'}</div>
-
-  <div class="sec"><h3>Tasks</h3>${tDone ? `<button class="btn link" onclick="clearDone()">Clear done</button>` : `<span class="muted">${list.length ? `${tDone} of ${list.length}` : ''}</span>`}</div>
-  <div class="card">${tasks}
-    ${olderCount ? `<button class="btn link" style="margin-top:6px" onclick="carryOver()">Bring over ${olderCount} unfinished from earlier</button>` : ''}</div>`;
+  </button>`;
+}
+// called after each render of Today: confetti the moment the last thing gets ticked
+function celebrateCheck() {
+  if (view.todayPct === 100 && view.prevTodayPct != null && view.prevTodayPct < 100) { confetti(); toast('All done for today 🎉'); }
+  view.prevTodayPct = view.todayPct;
 }
 const T = () => (S.todos[view.day] = S.todos[view.day] || []);
 function addTodo() {
@@ -1114,8 +1229,8 @@ function addTodo() {
 }
 function toggleTodo(id) { const t = T().find(x => x.id === id); t.done = !t.done; update(); }
 function setTodo(id, v) { T().find(x => x.id === id).text = v; update(); }
-function delTodo(id) { S.todos[view.day] = T().filter(x => x.id !== id); update(); }
-function clearDone() { S.todos[view.day] = T().filter(x => !x.done); update(); }
+function delTodo(id) { undoable('Task deleted', () => { S.todos[view.day] = T().filter(x => x.id !== id); }); }
+function clearDone() { const n = T().filter(x => x.done).length; undoable(`Cleared ${n} done task${n > 1 ? 's' : ''}`, () => { S.todos[view.day] = T().filter(x => !x.done); }); }
 function carryOver() {   // move every unfinished task from earlier days to today
   const k = todayKey();
   Object.keys(S.todos).filter(x => x < k).forEach(x => { const moving = S.todos[x].filter(t => !t.done); if (moving.length) { S.todos[x] = S.todos[x].filter(t => t.done); T().push(...moving); } });
