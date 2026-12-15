@@ -60,6 +60,9 @@ alter table public.app_secrets enable row level security;
 grant usage on schema public to authenticated, service_role;
 grant select, insert, update, delete on public.dashboard, public.push_subscriptions, public.reminders to authenticated, service_role;
 grant select, insert, update, delete on public.app_secrets to service_role;
+-- No "wipe the whole table" (TRUNCATE) or schema powers for app users: TRUNCATE ignores the row locks above.
+revoke truncate, trigger, references on public.dashboard, public.push_subscriptions, public.reminders, public.app_secrets from anon, authenticated;
+revoke all on public.app_secrets from anon, authenticated;
 
 -- 6) Tools needed for the every-5-minutes reminder check (step 3 of the guide)
 create extension if not exists pg_cron;

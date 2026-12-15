@@ -200,6 +200,28 @@ It also switched on **Row Level Security (RLS)**, a lock that makes sure **each 
 
 **5d. Tell the app where my Supabase is.** I gave Claude my **Project ID** and **publishable key**. This key is *meant* to be public; it only lets the app talk to Supabase, and the RLS lock still protects my data. Claude put them into `config.js`.
 
+> **📄 Code used in Step 5, where it went, and why**
+>
+> | Code (file → part) | Where it went | Why |
+> |---|---|---|
+> | `supabase/setup.sql` → `create table … dashboard` | Supabase **SQL Editor** → Run | One row per person holding **all** my app data as one bundle, so laptop and phone read the same thing |
+> | `supabase/setup.sql` → `create table … push_subscriptions` | SQL Editor | Remembers each device's "notification address", so the server knows where to send |
+> | `supabase/setup.sql` → `create table … reminders` | SQL Editor | Stores *what* to remind me about, *what time*, *which days* and *my time zone* |
+> | `supabase/setup.sql` → `create table … app_secrets` | SQL Editor | Holds the secret notification keys and the timer's password. Nobody using the app can read it |
+> | `supabase/setup.sql` → `enable row level security` + `create policy "own …"` | SQL Editor | The **RLS lock**: a logged-in user can only see rows where `user_id` is their own |
+> | `supabase/setup.sql` → `grant …` / `revoke …` | SQL Editor | Gives the app the normal powers (read, add, change, delete) and takes away dangerous ones, like wiping a whole table |
+> | `supabase/send-reminders.ts` | **Edge Functions** → Deploy → named `send-reminders` | The reminder program. Every 5 minutes it checks "is a reminder due?", builds the message (tasks left, habits, workout) and sends it to my phone |
+> | `supabase/send-reminders.ts` → `setupKeys()` | inside the Edge Function | Creates the notification keys (called **VAPID keys**) the first time, and saves them in `app_secrets` |
+> | `supabase/send-reminders.ts` → `buildMessage()` | inside the Edge Function | Writes the text, e.g. "✅ 2 tasks left · 📅 Habits to tick: Gym" |
+> | `supabase/send-reminders.ts` → the `x-cron-secret` check | inside the Edge Function | Only my timer can trigger reminders; anyone else gets "Not allowed" |
+> | `supabase/schedule.sql` → `cron.schedule('send-reminders', '*/5 * * * *', …)` | SQL Editor | The **5-minute alarm clock**. `*/5 * * * *` means "every 5 minutes, every hour, every day" |
+> | `config.js` → `supabaseUrl`, `supabaseKey` | GitHub repo, loaded by the website | Tells the app *which* Supabase project is mine |
+> | `index.html` → `initCloud()` | the app | Connects to Supabase and checks if I'm logged in |
+> | `index.html` → `pullCloud()` / `pushCloud()` | the app | **Sync.** Download my data when the app opens; upload it a moment after every change |
+> | `index.html` → `enablePush()` | the app | The "Turn on notifications" button. It asks the phone for permission and saves the device in `push_subscriptions` |
+> | `index.html` → `loadReminders()` | the app | Shows my reminders in Settings and moves them to my phone's current time zone (India → Australia) |
+> | `sw.js` → `push` event | the website (service worker) | Wakes up in the background on my phone and shows the notification, even when the app is closed |
+
 ---
 
 ### Step 6: Put the app on GitHub and make it a website
@@ -211,6 +233,24 @@ I asked: *"Can you connect to my GitHub and do this?"* Claude:
 5. **Turned on GitHub Pages.** About a minute later the website was live.
 6. Showed every step **live** in the browser panel: an empty repo, then files appearing, then the site building, then the live site.
 
+> **📄 Code and commands used in Step 6, where they went, and why**
+>
+> | Code / command | Where it ran | Why |
+> |---|---|---|
+> | `winget install Git.Git` and `winget install GitHub.cli` | My laptop's terminal (PowerShell) | Installs **Git** (makes save points and uploads) and **GitHub CLI** (`gh`, controls GitHub from the terminal) |
+> | `gh auth login` | Terminal → opened a browser page | I clicked **Authorize** once, so Claude could create the repo *without ever seeing my password* |
+> | `git init` | Terminal, in the app's folder | Turns the folder into a Git project, so it can track changes |
+> | `gh repo create dashboard --public --source . --remote origin --push` | Terminal → GitHub | Creates the `dashboard` repo on my account and uploads the files. It's **public** because free GitHub Pages needs that |
+> | `git add …` + `git commit -m "…"` | Terminal | Makes a **save point** with a note, e.g. *"Security: site allow-list…"* |
+> | `git push` | Terminal → GitHub | Uploads the save point. **This is what updates the live website** |
+> | `gh api -X POST repos/mukilmm29/dashboard/pages` (branch `main`, folder `/`) | Terminal → GitHub (same as repo → Settings → Pages) | Switches on **GitHub Pages**: "show these files as a website" at `mukilmm29.github.io/dashboard` |
+> | `sw.js` → `const CACHE = 'dashboard-v5'` | In the repo | The phone keeps a copy of the app for speed. Changing this name on every update tells phones "throw the old copy away and fetch the new one" |
+> | `manifest.webmanifest` | In the repo | Name, icon and black colour for "Add to Home Screen" on the iPhone |
+> | `index.html` → `<meta http-equiv="Content-Security-Policy" …>` | In the repo | The **allow-list**: the app may only talk to my Supabase, the Claude AI, the exchange-rate site and the code library site. If anything ever tried to send my data elsewhere, the browser blocks it |
+> | `.claude/launch.json` | **Only on my laptop, never pushed** | Starts a local preview server so I can see changes *before* they go online |
+>
+> 🔁 **My update routine since then:** Claude edits `index.html` → shows me in the preview → I say "upload" → `git commit` + `git push` → about 1 minute later the website (and my phone) has the new version.
+
 ---
 
 ### Step 7: Connected Supabase to Claude (a connector)
@@ -220,6 +260,17 @@ Instead of me copy-pasting into Supabase, I clicked **Connect** on the Supabase 
 - **Check the timer:** it was running every 5 minutes.
 - **Update the reminder program.**
 - **Look in the database** to confirm my data and phone were connected.
+
+> **📄 What Claude ran through the Supabase connector, and why**
+>
+> | Connector action | Code it ran | Why |
+> |---|---|---|
+> | `execute_sql` | `grant select, insert, update, delete on … to authenticated, service_role;` | Fixed "permission denied". New projects don't give tables these permissions automatically |
+> | `execute_sql` | `insert into reminders (…) values ('daily', '08:00', …), ('daily_gym', '13:00', …), ('daily_gym', '21:00', …)` | Created my 3 daily reminders |
+> | `deploy_edge_function` | the whole `supabase/send-reminders.ts` | Uploaded new versions of the reminder program (v3: combined messages; v4: password check) |
+> | `apply_migration` → `harden_grants_and_cron_secret` | `revoke truncate …` + create `cron_secret` + re-create the timer with the `x-cron-secret` header | The **security fix**: no table wiping, and only my timer can trigger reminders |
+> | `get_advisors` | Supabase's built-in security scan | Checked for unlocked tables and other risks |
+> | `execute_sql` | `select … from pg_policies` / `cron.job` | Checked that the RLS locks and the 5-minute timer exist |
 
 ---
 
