@@ -4,7 +4,8 @@
 // name it exactly: send-reminders
 //
 // It does three jobs, picked by {"action": ...} in the request:
-//   "send"  – (every 5 min, from the schedule) send any reminders that are due
+//   "send"  – (every 5 min, from the schedule) send any reminders that are due.
+//             Needs the private x-cron-secret header that only the schedule knows.
 //   "vapid" – give the app the public notification key
 //   "test"  – send a test notification to the signed-in person's devices
 // The notification keys are created automatically on first run and kept in
@@ -171,6 +172,12 @@ async function pushTo(userId: string, msg: NonNullable<Msg>): Promise<number> {
   return sent;
 }
 
+function timingSafeEqual(a: string, b: string): boolean {   // compares without leaking timing
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
@@ -182,13 +189,21 @@ Deno.serve(async (req) => {
 
     if (action === "test") {
       const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+      if (!token) return json({ error: "Not signed in" }, 401);
       const { data } = await db.auth.getUser(token);
       if (!data?.user) return json({ error: "Not signed in" }, 401);
       const sent = await pushTo(data.user.id, { title: "✅ Notifications work!", body: "Your dashboard reminders are ready.", url: "./index.html#today" });
       return json({ sent });
     }
 
-    // action "send": every due reminder, at most once per day each
+    if (action !== "send") return json({ error: "Unknown action" }, 400);
+
+    // action "send": only the 5-minute schedule may run it (it sends a private password)
+    const { data: sec } = await db.from("app_secrets").select("value").eq("name", "cron_secret").maybeSingle();
+    const given = req.headers.get("x-cron-secret") || "";
+    if (!sec?.value || given.length !== sec.value.length || !timingSafeEqual(given, sec.value)) return json({ error: "Not allowed" }, 403);
+
+    // every due reminder, at most once per day each
     const { data: rems } = await db.from("reminders").select("*").eq("enabled", true);
     let sent = 0;
     for (const r of rems || []) {
@@ -204,6 +219,6 @@ Deno.serve(async (req) => {
     return json({ sent });
   } catch (e) {
     console.error(e);
-    return json({ error: String((e as Error)?.message || e) }, 500);
+    return json({ error: "Server error (details are in the Supabase logs)" }, 500);   // don't reveal internals
   }
 });

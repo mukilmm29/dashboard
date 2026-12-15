@@ -6,6 +6,8 @@
 <title>My Life Dashboard</title>
 <!-- install-as-app on iPhone: Share → Add to Home Screen -->
 <link rel="manifest" href="manifest.webmanifest">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com; connect-src 'self' https://qsenfctwtcehhvdaxtsc.supabase.co wss://qsenfctwtcehhvdaxtsc.supabase.co https://api.anthropic.com https://api.frankfurter.dev https://esm.sh; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -328,7 +330,7 @@ function setRemoteAt(v) { sync.remoteAt = v; try { localStorage.setItem(KEY + '.
 async function initCloud() {
   if (!cloudConfigured()) return;
   try {
-    const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2');
+    const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2.120.0');
     sb = createClient(CFG.supabaseUrl, CFG.supabaseKey);
     const { data } = await sb.auth.getSession();
     sbUser = data.session ? data.session.user : null;
@@ -688,9 +690,9 @@ function renderGym() {
   const isThisWeek = ymd(view.gymWeek) === ymd(thisMon);
 
   const howTo = e => { const id = ytId(e.video);
-    if (id) return `<a href="${esc(e.video)}" target="_blank" title="Watch how to" aria-label="Watch how to"><img class="thumb" src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt=""></a>`;
+    if (id) return `<a href="${esc(e.video)}" target="_blank" rel="noopener noreferrer" title="Watch how to" aria-label="Watch how to"><img class="thumb" src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt=""></a>`;
     if (!e.name) return '';
-    return `<a class="iconbtn" target="_blank" title="How to (YouTube)" aria-label="How to on YouTube" href="https://www.youtube.com/results?search_query=${encodeURIComponent('how to do ' + e.name + ' proper form')}"><svg class="i" viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M8 5.5v13l11-6.5z"/></svg></a>`; };
+    return `<a class="iconbtn" target="_blank" rel="noopener noreferrer" title="How to (YouTube)" aria-label="How to on YouTube" href="https://www.youtube.com/results?search_query=${encodeURIComponent('how to do ' + e.name + ' proper form')}"><svg class="i" viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M8 5.5v13l11-6.5z"/></svg></a>`; };
 
   const rows = D.ex.map(e => { const L = gLog(dk, e.id);
     if (ed) return `<div class="editgrid">
@@ -1146,8 +1148,8 @@ function saveAiSettings() {
 }
 function mdLite(s) {   // tiny markdown: links, bold, bare URLs
   return esc(s)
-    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank">$1</a>')
-    .replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank">$2</a>')
+    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+    .replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener noreferrer">$2</a>')
     .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
 }
 function renderChat() {
@@ -1156,7 +1158,7 @@ function renderChat() {
     foot.style.display = 'none';
     body.innerHTML = `<div class="chat-set">
       <b>Connect the AI</b>
-      <div class="muted">The chat uses Claude through the Anthropic API. Create a key at <a href="https://platform.claude.com" target="_blank" style="color:var(--yellow)">platform.claude.com</a> → API keys (this is pay-as-you-go, separate from a Claude subscription), then paste it here yourself. It's saved only in this browser and never included in backups.</div>
+      <div class="muted">The chat uses Claude through the Anthropic API. Create a key at <a href="https://platform.claude.com" target="_blank" rel="noopener noreferrer" style="color:var(--yellow)">platform.claude.com</a> → API keys (this is pay-as-you-go, separate from a Claude subscription), then paste it here yourself. It's saved only in this browser and never included in backups.</div>
       <label>API key<input id="aiKey" type="password" class="field" value="${esc(cfg.apiKey || '')}" placeholder="sk-ant-…"></label>
       <label>Model<select id="aiModel" class="field">
         ${[['claude-opus-5-5','Claude Opus 5.5 — smartest (default)'],['claude-sonnet-5-5','Claude Sonnet 5.5 — cheaper'],['claude-haiku-5-5','Claude Haiku 5.5 — cheapest, fastest']].map(([v, l]) => `<option value="${v}" ${cfg.model === v ? 'selected' : ''}>${l}</option>`).join('')}
@@ -1284,7 +1286,7 @@ Use web_search when they ask you to look something up (exercises, how-to videos,
 Dates are YYYY-MM-DD and weeks start on Monday. Today is ${fmtDay(new Date(), { weekday: 'long' })} ${todayKey()}. All budget amounts are stored and passed to the tools in Australian dollars (AUD). If the user gives an amount in rupees (₹, INR, "rupees"), convert it to AUD first at 1 AUD = ${fx.rate.toFixed(2)} INR and say both amounts. Keep replies short and friendly.`;
 
 async function getClient() {
-  if (!window._Anthropic) window._Anthropic = (await import('https://esm.sh/@anthropic-ai/sdk')).default;
+  if (!window._Anthropic) window._Anthropic = (await import('https://esm.sh/@anthropic-ai/sdk@1.21.0')).default;
   return new window._Anthropic({ apiKey: aiCfg().apiKey, dangerouslyAllowBrowser: true });
 }
 async function sendChat() {
