@@ -1157,8 +1157,12 @@ document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && sheetSta
    PAGE – TODAY (home: progress, habits, tasks, workout). Also the small widget window.
    ===================================================================== */
 function renderToday(widget) {
-  const k = todayKey(); view.day = k;
+  const k = todayKey(), tmrKey = ymd(addDays(parse(k), 1));
+  const tmr = !widget && view.taskTab === 'tomorrow';          // Tasks card: today's list or tomorrow's
+  view.day = tmr ? tmrKey : k;
   const list = S.todos[k] || [], tDone = list.filter(t => t.done).length;
+  const tmrList = S.todos[tmrKey] || [];
+  const shown = tmr ? tmrList : list, sDone = shown.filter(t => t.done).length;
   const H = S.habits, hDone = H.filter(h => isOn(k, h.id)).length;
   const { per } = weekStats(mondayOf(new Date()));
   const w = gymToday(), train = w.state === 'train' && w.total > 0, wDone = train && w.done === w.total;
@@ -1171,11 +1175,11 @@ function renderToday(widget) {
   const olderCount = older.reduce((a, x) => a + S.todos[x].filter(t => !t.done).length, 0);
 
   const tasks = `
-    <div class="newtodo"><input id="newTodo" class="field" placeholder="Add a task" enterkeyhint="done" onkeydown="if(event.key==='Enter')addTodo()"><button class="iconbtn" style="background:#fff;color:#000;width:46px;height:46px;font-size:24px" onclick="addTodo()" aria-label="Add task">+</button></div>
-    ${list.map(t => `<div class="row todo ${t.done ? 'done' : ''}">
+    <div class="newtodo"><input id="newTodo" class="field" placeholder="${tmr ? 'Add a task for tomorrow' : 'Add a task'}" enterkeyhint="done" onkeydown="if(event.key==='Enter')addTodo()"><button class="iconbtn" style="background:#fff;color:#000;width:46px;height:46px;font-size:24px" onclick="addTodo()" aria-label="Add task">+</button></div>
+    ${shown.map(t => `<div class="row todo ${t.done ? 'done' : ''}">
       <button class="chk ${t.done ? 'on' : ''}" onclick="toggleTodo('${t.id}')" aria-label="Done"></button>
       <input class="t" value="${esc(t.text)}" onchange="setTodo('${t.id}',this.value)">
-      <button class="btn ghost x" onclick="delTodo('${t.id}')" aria-label="Delete">✕</button></div>`).join('') || '<div class="empty">No tasks yet. What matters today?</div>'}`;
+      <button class="btn ghost x" onclick="delTodo('${t.id}')" aria-label="Delete">✕</button></div>`).join('') || `<div class="empty">${tmr ? 'Nothing planned for tomorrow yet. Add it now so it\'s waiting for you.' : 'No tasks yet. What matters today?'}</div>`}`;
   if (widget) return `<div class="head"><div><div class="eyebrow">${fmtDay(new Date(), { weekday: 'long', month: 'short', day: 'numeric' })}</div><h2>${list.length - tDone} tasks left</h2></div></div><div class="card">${tasks}</div>`;
 
   return `
@@ -1197,9 +1201,11 @@ function renderToday(widget) {
       <span class="bar2"></span><span class="tm">${hm(o.s)}</span><div class="grow"><b>${esc(o.e.title)}</b><small>${o.s <= now ? '<span class="ok">Now</span> · ' : i === 0 || occ[0].s <= now && i === 1 ? `<span class="warn">${soon(o)}</span> · ` : ''}until ${hm(o.en)}${o.e.notes ? ' · ' + esc(o.e.notes) : ''}</small></div></div>`).join('')
       || `<div class="empty" style="padding:16px 0">Nothing else scheduled today. <button class="btn link" style="padding:0" onclick="go('timetable')">Add something</button></div>`; })()}</div>
 
-  <div class="sec"><h3>Tasks</h3>${tDone ? `<button class="btn link" onclick="clearDone()">Clear done</button>` : `<span class="muted">${list.length ? `${tDone} of ${list.length}` : ''}</span>`}</div>
+  <div class="sec"><h3>Tasks</h3>
+    <div style="display:flex;align-items:center;gap:10px">${sDone ? `<button class="btn link" onclick="clearDone()">Clear done</button>` : ''}
+      <div class="seg"><button class="${tmr ? '' : 'on'}" onclick="view.taskTab='today';render()">Today${list.length ? ` · ${list.length - tDone}` : ''}</button><button class="${tmr ? 'on' : ''}" onclick="view.taskTab='tomorrow';render();document.getElementById('newTodo').focus()">Tomorrow${tmrList.length ? ` · ${tmrList.length}` : ''}</button></div></div></div>
   <div class="card">${tasks}
-    ${olderCount ? `<button class="btn link" style="margin-top:6px" onclick="carryOver()">Bring over ${olderCount} unfinished from earlier</button>` : ''}</div>
+    ${olderCount && !tmr ? `<button class="btn link" style="margin-top:6px" onclick="carryOver()">Bring over ${olderCount} unfinished from earlier</button>` : ''}</div>
 
   <div class="sec"><h3>Habits</h3><span class="muted">${hDone} of ${H.length}</span></div>
   <div class="card list">${H.map((h, i) => `<button class="row" onclick="toggleCheck('${k}','${h.id}')">
@@ -1226,6 +1232,7 @@ function addTodo() {
   if (!text) return;
   T().push({ id: uid(), text, done: false }); update();
   document.getElementById('newTodo').focus();
+  if (view.day > todayKey()) toast('Added to tomorrow');
 }
 function toggleTodo(id) { const t = T().find(x => x.id === id); t.done = !t.done; update(); }
 function setTodo(id, v) { T().find(x => x.id === id).text = v; update(); }
