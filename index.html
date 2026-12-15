@@ -6,7 +6,7 @@
 <title>My Life Dashboard</title>
 <!-- install-as-app on iPhone: Share → Add to Home Screen -->
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#17131a">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Dashboard">
@@ -16,206 +16,257 @@
 <style>
 /* ================= THEME (change colours here) ================= */
 :root{
-  --bg:#17131a; --panel:#221c26; --panel2:#2b2430; --line:#3a3140;
-  --text:#f3eef5; --muted:#a99fae;
-  --pink:#f28bb3; --peach:#f6a97a; --yellow:#f5cf6b; --green:#8fd6a5; --blue:#9bb3f5; --red:#ff7b7b;
-  --accent:linear-gradient(90deg,var(--pink),var(--peach),var(--yellow));
+  --bg:#000; --panel:#121214; --panel2:#1c1c1f; --line:#2a2a2e;
+  --text:#fff; --muted:#8e8e93; --faint:#5a5a60;
+  --green:#30d158; --red:#ff453a; --orange:#ff9f0a; --blue:#0a84ff;
 }
-*{box-sizing:border-box}
-body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh}
-nav.side{width:220px;flex-shrink:0;background:var(--panel);border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
-.brand{font-size:21px;font-weight:800;background:var(--accent);-webkit-background-clip:text;background-clip:text;color:transparent;margin:0 10px 18px}
-.navbtn{all:unset;cursor:pointer;padding:11px 14px;border-radius:12px;color:var(--muted);font-weight:600;display:flex;gap:10px;align-items:center}
-.navbtn:hover{background:var(--panel2);color:var(--text)}
-.navbtn.active{background:var(--panel2);color:var(--text);box-shadow:inset 3px 0 0 var(--pink)}
-.side .spacer{flex:1}
-.side .small{font-size:12px;color:var(--muted);padding:4px 10px}
-main{flex:1;padding:28px 34px;min-width:0}
-h1{margin:0;font-size:30px}
-h2{margin:0 0 4px;font-size:18px}
-.sub{color:var(--pink);font-style:italic;font-weight:600;margin:4px 0 20px}
-.toprow{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.pager{display:flex;align-items:center;gap:8px}
-.btn{cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:8px 14px;border-radius:10px;font:inherit;font-weight:600;font-size:14px}
-.btn:hover{border-color:var(--pink)}
-.btn.primary{background:var(--pink);color:#2a1020;border-color:var(--pink)}
-.btn.ghost{background:none;border:none;color:var(--muted);padding:4px 8px}
-.btn.ghost:hover{color:var(--red)}
-.btn.wide{width:100%;text-align:left}
-.grid{display:grid;gap:16px;margin-bottom:16px}
-.cards{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
-.two{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0}
-.card h3{margin:0 0 12px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:700}
-.stat{display:flex;align-items:center;gap:16px}
-.big{font-size:28px;font-weight:800}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{overflow-x:hidden}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);
+  display:flex;min-height:100vh;-webkit-font-smoothing:antialiased;font-size:15px;line-height:1.4}
+button{font:inherit;color:inherit}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+
+/* ---- side nav (desktop) ---- */
+nav.side{width:232px;flex-shrink:0;border-right:1px solid var(--line);padding:28px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.brand{font-size:15px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin:0 12px 26px}
+.navbtn{all:unset;cursor:pointer;padding:11px 12px;border-radius:12px;color:var(--muted);font-weight:600;display:flex;gap:12px;align-items:center}
+.navbtn:hover{color:var(--text)}
+.navbtn.active{color:var(--text);background:var(--panel2)}
+
+/* ---- page ---- */
+main{flex:1;min-width:0;padding:44px 48px 80px}
+.page{max-width:820px;margin:0 auto}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:24px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:40px;font-weight:800;letter-spacing:-.025em;margin:2px 0 0;line-height:1.05}
+h2{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:2px 0 0}
+.tools{display:flex;gap:8px;align-items:center}
+.sec{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:30px 0 10px}
+.sec h3{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em}
+.sec .muted{font-size:14px}
 .muted{color:var(--muted)}
-.pill{display:inline-block;padding:5px 12px;border-radius:99px;font-size:13px;font-weight:700;margin-top:8px}
-.pill.good{background:#2f4a37;color:var(--green)} .pill.warn{background:#4d3a26;color:var(--peach)} .pill.bad{background:#4d2a2e;color:var(--red)}
-input,select,textarea{font:inherit;font-size:14px;color:var(--text);background:transparent;border:1px solid transparent;border-radius:8px;padding:6px 8px;min-width:0}
-input:hover,select:hover,textarea:hover{border-color:var(--line)}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pink);background:var(--panel2)}
+.card{background:var(--panel);border-radius:20px;padding:20px;margin-bottom:12px;min-width:0}
+.card.list{padding:4px 20px}
+.empty{color:var(--muted);padding:18px 0;text-align:center}
+
+/* ---- buttons & fields ---- */
+.btn{cursor:pointer;border:none;background:var(--panel2);color:var(--text);padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;white-space:nowrap}
+.btn:hover{background:#26262a}
+.btn.primary{background:#fff;color:#000}
+.btn.primary:hover{background:#e6e6e6}
+.btn.sm{padding:7px 14px;font-size:13px}
+.btn.link{background:none;padding:6px 0;color:var(--muted);font-weight:600}
+.btn.link:hover{color:var(--text)}
+.btn.ghost{background:none;color:var(--muted);padding:6px 8px}
+.btn.ghost:hover{color:var(--red)}
+.iconbtn{cursor:pointer;border:none;background:var(--panel2);color:var(--text);width:38px;height:38px;border-radius:50%;display:inline-grid;place-items:center;font-size:18px;flex-shrink:0;text-decoration:none}
+.iconbtn:hover{background:#26262a}
+.iconbtn svg.i{width:18px;height:18px}
+input,select,textarea{font:inherit;color:var(--text);background:transparent;border:1px solid transparent;border-radius:12px;padding:8px 10px;min-width:0}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#ffffff40}
 select option{background:var(--panel)}
-.field{background:var(--panel2);border-color:var(--line)}
-input[type=color]{width:24px;height:24px;padding:0;border:none;border-radius:50%;cursor:pointer;background:none;vertical-align:middle}
-input[type=color]::-webkit-color-swatch-wrapper{padding:0}
-input[type=color]::-webkit-color-swatch{border:none;border-radius:50%}
-input.num{width:70px}
-textarea{width:100%;min-height:90px;resize:vertical;background:var(--panel2);border-color:var(--line)}
-table{width:100%;border-collapse:collapse}
-th{font-size:12px;color:var(--muted);font-weight:600;text-align:left;padding:8px 6px;white-space:nowrap}
-td{padding:4px 6px;border-top:1px solid var(--line);vertical-align:middle}
-.scroll{overflow-x:auto}
-.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
-.bar i{display:block;height:100%;border-radius:99px;transition:width .3s}
-.legend{display:flex;flex-direction:column;gap:6px;font-size:14px}
-.legend div{display:flex;align-items:center;gap:8px}
-.legend .dot{width:11px;height:11px;border-radius:50%;flex-shrink:0}
-.legend .amt{margin-left:auto;font-weight:700}
-svg .seg{transition:stroke-width .15s;cursor:pointer}
-svg .seg:hover{stroke-width:28}
-svg .pt circle{opacity:0;transition:opacity .1s;pointer-events:none}
-svg .pt:hover circle{opacity:1}
-.periods{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:14px}
-.period{display:flex;align-items:center;gap:10px;background:var(--panel2);border-radius:12px;padding:8px 12px}
-.period b{font-size:18px;display:block}
-.seg-btns{display:flex;gap:4px}
-.seg-btns .btn{padding:5px 10px;font-size:13px}
-.seg-btns .btn.on{background:var(--pink);color:#2a1020;border-color:var(--pink)}
-.empty{color:var(--muted);font-style:italic;padding:10px 0}
-
-/* ---- habit grid ---- */
-.habits th.c,.habits td.c{text-align:center;width:52px}
-.habits td.today,.habits th.today{background:#2e2530}
-.habits input.emoji{width:44px;text-align:center;font-size:18px}
-.habits input.name{width:170px;font-weight:600}
-.tick{width:26px;height:26px;border-radius:7px;border:2px solid var(--c);background:transparent;cursor:pointer;position:relative;transition:transform .12s;padding:0;flex-shrink:0}
-.tick:hover{transform:scale(1.12)}
-.tick.on{background:var(--c)}
-.tick.on::after{content:'✓';color:#1b1320;font-weight:900;position:absolute;inset:0;display:grid;place-items:center;font-size:15px}
-.prog{min-width:130px}
-.prog .pl{display:flex;align-items:center;gap:2px;font-size:14px}
-.prog input.num{width:52px;padding:3px 6px}
-.vbars{display:flex;align-items:flex-end;gap:10px;height:150px;padding-top:10px}
-.vbars .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
-.vbars .b{width:100%;max-width:44px;border-radius:8px 8px 3px 3px;background:var(--accent);min-height:3px;transition:height .3s}
-.vbars small{color:var(--muted);font-size:12px}
-.vbars .v{font-size:12px;font-weight:700}
-
-/* ---- budget ---- */
-.money input.num{width:100px}
-.over{color:var(--red);font-weight:700}
+.field{background:var(--panel2);padding:11px 14px}
+input.num{width:96px}
+input[type=number]::-webkit-inner-spin-button{opacity:.4}
 .addrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
-.addrow .field{padding:8px 10px}
+.pill{display:inline-block;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.pill.good{background:#30d15822;color:var(--green)} .pill.bad{background:#ff453a22;color:var(--red)}
+.ok{color:var(--green)} .warn{color:var(--orange)} .over{color:var(--red)}
+code{background:var(--panel2);padding:2px 6px;border-radius:6px}
+.seg{display:inline-flex;background:var(--panel2);border-radius:999px;padding:3px}
+.seg button{border:none;background:none;color:var(--muted);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer}
+.seg button.on{background:#fff;color:#000}
 
-/* ---- todo ---- */
-ul.todos{list-style:none;margin:0;padding:0}
-.todo{display:flex;align-items:center;gap:10px;padding:8px 4px;border-top:1px solid var(--line)}
-.todo input.t{flex:1;font-size:15px}
+/* ---- progress ---- */
+.bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--green);transition:width .3s}
+.hero{display:flex;align-items:center;gap:24px}
+.big{font-size:52px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.hero .sub{color:var(--muted);margin-top:6px}
+
+/* ---- rows ---- */
+.row{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);min-width:0}
+.row:last-child{border-bottom:none}
+button.row{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);width:100%;cursor:pointer}
+button.row:last-child{border-bottom:none}
+.grow{flex:1;min-width:0}
+.grow b{display:block;font-weight:600;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grow small{display:block;color:var(--muted);font-size:13px;margin-top:1px}
+.right{text-align:right;white-space:nowrap}
+.chk{width:28px;height:28px;border-radius:50%;border:2px solid #48484e;background:none;cursor:pointer;padding:0;display:grid;place-items:center;flex-shrink:0;transition:transform .12s}
+.chk:active{transform:scale(.9)}
+.chk.on{background:var(--green);border-color:var(--green)}
+.chk.on::after{content:'';width:12px;height:7px;border:solid #000;border-width:0 0 2.5px 2.5px;transform:translate(0,-1px) rotate(-45deg)}
+.todo input.t{flex:1;font-size:16px;padding:6px 4px;margin-left:-4px}
 .todo.done input.t{text-decoration:line-through;color:var(--muted)}
-.newtodo{display:flex;gap:8px;margin-bottom:10px}
-.newtodo input{flex:1;padding:10px 12px}
+.todo .x{opacity:.0;transition:opacity .15s}
+.todo:hover .x{opacity:1}
+.newtodo{display:flex;gap:8px;margin-bottom:4px}
+.newtodo input{flex:1}
+.workout{all:unset;cursor:pointer;display:block;box-sizing:border-box;width:100%;background:var(--panel);border-radius:20px;padding:18px 20px;margin-bottom:12px}
+.workout:hover{background:#18181b}
+
+/* ---- habits ---- */
+.days{display:grid;grid-template-columns:repeat(7,34px);gap:6px;flex-shrink:0}
+.d{width:34px;height:34px;border-radius:50%;border:1.5px solid #3a3a3f;background:none;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;padding:0}
+.d.now{border-color:#fff;color:#fff}
+.d.fut{opacity:.45}
+.d.on{background:var(--green);border-color:var(--green);color:#000;opacity:1}
+.dayhead{display:grid;grid-template-columns:repeat(7,34px);gap:6px}
 
 /* ---- gym ---- */
-.banner{margin-bottom:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(90deg,#3a2a33,#2b2430)}
-.weekstrip{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:16px}
-.daycard{all:unset;cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-width:0}
-.daycard:hover{border-color:var(--peach)}
-.daycard.sel{border-color:var(--peach);box-shadow:0 0 0 2px var(--peach) inset}
-.daycard.now .dn{color:var(--peach)}
-.daycard .dn{font-weight:700;font-size:14px}
-.daycard .dt{font-size:12px;color:var(--muted);line-height:1.25;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.daycard .restic{font-size:30px;height:56px;display:grid;place-items:center}
-.daytitle{font-size:22px;font-weight:800;width:100%;padding:4px 6px;margin-left:-6px}
-.thumb{width:96px;height:54px;object-fit:cover;border-radius:8px;vertical-align:middle;border:1px solid var(--line)}
-.btn.yt{background:#3a1d22;border-color:#5a2a30;color:#ff9a9a;padding:5px 10px;font-size:13px;text-decoration:none;display:inline-block}
-@media (max-width:900px){.weekstrip{grid-template-columns:repeat(4,1fr)}}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:12px}
+.sday{all:unset;cursor:pointer;background:var(--panel);border-radius:14px;padding:10px 0 9px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1px}
+.sday .l{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.06em}
+.sday .n{font-size:18px;font-weight:700}
+.sday .s{width:6px;height:6px;border-radius:50%;background:var(--line);margin-top:3px}
+.sday .s.part{background:var(--orange)} .sday .s.full{background:var(--green)} .sday .s.rest{background:none}
+.sday.now .n{color:var(--green)}
+.sday.sel{background:#fff;color:#000}
+.sday.sel .l{color:#555} .sday.sel.now .n{color:#000}
+input.w{width:74px;text-align:center;background:var(--panel2);padding:8px 6px;font-size:14px}
+.thumb{width:72px;height:40px;object-fit:cover;border-radius:8px;display:block}
+.editgrid{display:grid;grid-template-columns:110px 1fr 110px auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+
+/* ---- money ---- */
+.cat{padding:14px 0;border-bottom:1px solid var(--line)}
+.cat:last-child{border-bottom:none}
+.cat .top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;display:inline-block}
+
+/* ---- timetable ---- */
+.tt{background:var(--panel);border-radius:20px;overflow:hidden}
+.tthead{display:grid;border-bottom:1px solid var(--line)}
+.ttday{all:unset;cursor:pointer;text-align:center;padding:10px 0 8px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.ttday span{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.ttday b{font-size:18px;width:32px;height:32px;display:grid;place-items:center;border-radius:50%}
+.ttday.today b{background:#fff;color:#000}
+.ttbody{max-height:calc(100vh - 290px);min-height:360px;overflow-y:auto;position:relative}
+.ttgrid{display:grid;position:relative}
+.ttgutter{position:relative;border-right:1px solid var(--line)}
+.ttgutter span{position:absolute;right:8px;transform:translateY(-50%);font-size:11px;color:var(--muted);white-space:nowrap}
+.ttcol{position:relative;border-right:1px solid var(--line);cursor:copy;min-width:0;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(#ffffff08 1px,transparent 1px);background-size:100% 56px,100% 28px}
+.ttcol:last-child{border-right:none}
+.ttcol.today{background-color:#ffffff05}
+.ev{position:absolute;background:color-mix(in srgb,var(--c) 22%,#121214);border-left:3px solid var(--c);border-radius:6px;padding:3px 6px;overflow:hidden;cursor:pointer;font-size:12px;line-height:1.3;z-index:1}
+.ev:hover{background:color-mix(in srgb,var(--c) 32%,#121214)}
+.ev b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev span{display:block;color:#d0d0d5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev .nt{color:var(--muted);white-space:normal}
+.nowline{position:absolute;left:0;right:0;height:2px;background:var(--red);z-index:2;pointer-events:none}
+.nowline::before{content:'';position:absolute;left:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--red)}
+.sheet-bg{position:fixed;inset:0;background:#000b;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px;width:100%;max-width:460px;max-height:92vh;overflow-y:auto}
+.evgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin-top:12px}
+.evgrid label,.evlbl{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.evgrid .field{width:100%;padding:10px 8px}
+.evlbl{margin-top:12px}
+.evcolors{display:flex;gap:10px;margin-top:14px}
+.evc{width:28px;height:28px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+.evc.on{border-color:#fff;box-shadow:0 0 0 2px var(--panel) inset}
+.sched{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.sched:last-child{border-bottom:none}
+.sched .tm{width:74px;flex-shrink:0;font-weight:700;font-size:14px}
+.sched .bar2{width:3px;align-self:stretch;border-radius:3px;background:var(--c)}
 
 /* ---- settings ---- */
-.daybtn{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--muted);font:inherit;font-size:12px;font-weight:700;cursor:pointer;margin-right:2px;padding:0}
-.daybtn.on{background:var(--green);border-color:var(--green);color:#16241a}
-code{background:var(--panel2);padding:2px 6px;border-radius:6px}
+.daybtn{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;margin-right:2px;padding:0}
+.daybtn.on{background:#fff;border-color:#fff;color:#000}
+.remrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}
+.remrow:last-child{border-bottom:none}
 
 /* ---- AI chat ---- */
-#chatFab{position:fixed;right:22px;bottom:22px;width:58px;height:58px;border-radius:50%;border:none;background:var(--accent);font-size:26px;cursor:pointer;box-shadow:0 8px 24px #0008;z-index:50}
-#chatFab:hover{transform:scale(1.06)}
-#chatPanel{position:fixed;right:22px;bottom:92px;width:410px;max-width:calc(100vw - 44px);height:min(640px,calc(100vh - 120px));background:var(--panel);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;z-index:50;box-shadow:0 16px 48px #000a}
+#chatFab{position:fixed;right:24px;bottom:24px;width:56px;height:56px;border-radius:50%;border:none;background:#fff;color:#000;cursor:pointer;box-shadow:0 8px 28px #0009;z-index:50;display:grid;place-items:center}
+#chatFab svg.i{width:24px;height:24px;stroke-width:2}
+#chatPanel{position:fixed;right:24px;bottom:92px;width:410px;max-width:calc(100vw - 48px);height:min(640px,calc(100vh - 120px));background:var(--panel);border:1px solid var(--line);border-radius:22px;display:flex;flex-direction:column;z-index:50;box-shadow:0 16px 48px #000c}
 #chatPanel.hidden{display:none}
-.chat-head{display:flex;align-items:center;gap:6px;padding:12px 14px;border-bottom:1px solid var(--line)}
-.chat-head b{flex:1}
-.chat-body{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
-.msg{padding:10px 12px;border-radius:14px;max-width:88%;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
-.msg.user{align-self:flex-end;background:var(--pink);color:#2a1020}
+.chat-head{display:flex;align-items:center;gap:6px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line)}
+.chat-head b{flex:1;font-size:16px}
+.chat-head .iconbtn{width:32px;height:32px;font-size:14px}
+.chat-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{padding:10px 14px;border-radius:18px;max-width:86%;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.user{align-self:flex-end;background:#fff;color:#000}
 .msg.ai{align-self:flex-start;background:var(--panel2)}
-.msg.err{align-self:stretch;background:#4d2a2e;color:#ffc2c2}
-.msg a{color:var(--yellow)}
-.chip{align-self:flex-start;font-size:12px;color:var(--muted);background:#2a2330;border:1px dashed var(--line);padding:4px 10px;border-radius:99px}
+.msg.err{align-self:stretch;background:#ff453a22;color:#ffb3ad}
+.msg a{color:var(--blue)}
+.chip{align-self:flex-start;font-size:12px;color:var(--muted);border:1px solid var(--line);padding:4px 10px;border-radius:99px}
 .chat-foot{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
-.chat-foot textarea{min-height:44px;height:44px;flex:1}
-.chat-set{padding:16px;display:flex;flex-direction:column;gap:10px;font-size:14px}
-.chat-set .field{width:100%;padding:9px 10px}
+.chat-foot textarea{min-height:44px;height:44px;flex:1;resize:none}
+.chat-set{padding:4px;display:flex;flex-direction:column;gap:12px;font-size:14px}
+.chat-set label{display:flex;flex-direction:column;gap:6px}
+.chat-set .field{width:100%}
 .suggest{display:flex;flex-wrap:wrap;gap:6px}
-.suggest button{font-size:12px;padding:5px 10px}
-body.widget #chatFab,body.widget #chatPanel{display:none}
+.suggest .btn{font-size:13px;padding:7px 12px;white-space:normal;text-align:left}
 
-/* ---- widget mode (small window) ---- */
-body.widget nav.side{display:none}
-body.widget main{padding:14px}
-body.widget h1{font-size:20px}
-body.widget .hide-in-widget{display:none}
-@media (max-width:800px){nav.side{width:70px}.navbtn span.lbl,.brand,.side .small{display:none}main{padding:18px}}
+/* ---- small to-do window (#widget) ---- */
+body.widget nav.side,body.widget #chatFab,body.widget #chatPanel{display:none}
+body.widget main{padding:16px}
 
-/* ---- phone layout: sidebar becomes a bottom tab bar ---- */
+/* ---- tablet ---- */
+@media (max-width:900px){nav.side{width:76px;padding:28px 10px}.navbtn span.lbl,.brand{display:none}.navbtn{justify-content:center}main{padding:32px 28px 80px}}
+
+/* ---- phone: side nav becomes a bottom tab bar ---- */
 @media (max-width:700px){
-  body{display:block}
+  body{display:block;font-size:15px}
   nav.side{position:fixed;top:auto;bottom:0;left:0;right:0;width:auto;height:auto;flex-direction:row;justify-content:space-around;gap:0;
-    padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-right:none;border-top:1px solid var(--line);z-index:40;background:rgba(34,28,38,.96);backdrop-filter:blur(10px)}
-  nav.side .extra,nav.side .spacer{display:none}
-  .navbtn{flex-direction:column;gap:2px;padding:6px 8px;font-size:20px;border-radius:10px}
+    padding:8px 6px calc(8px + env(safe-area-inset-bottom));border-right:none;border-top:1px solid var(--line);z-index:40;background:rgba(10,10,12,.92);
+    -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+  .navbtn{flex-direction:column;gap:3px;padding:4px 6px;border-radius:0;background:none!important;flex:1;justify-content:center}
   .navbtn span.lbl{display:block;font-size:10px;font-weight:600}
-  .navbtn.active{box-shadow:none;background:var(--panel2);color:var(--pink)}
-  main{padding:calc(14px + env(safe-area-inset-top)) 12px 96px}
-  h1{font-size:24px} .sub{margin-bottom:14px}
-  .toprow{gap:10px} .pager{flex-wrap:wrap;gap:6px} .pager b{min-width:0!important;font-size:14px}
-  .btn{padding:8px 11px}
-  .grid,.two,.cards{grid-template-columns:1fr!important}
-  .card[style*="span 2"]{grid-column:auto!important}
-  .card{padding:14px;border-radius:16px}
-  .tick{width:30px;height:30px}
-  .habits input.name{width:120px}
-  .weekstrip{grid-template-columns:repeat(4,1fr);gap:8px}
-  #chatFab{bottom:calc(84px + env(safe-area-inset-bottom));right:14px;width:52px;height:52px}
-  #chatPanel{left:8px;right:8px;width:auto;bottom:calc(80px + env(safe-area-inset-bottom));height:calc(100vh - 140px)}
+  main{padding:calc(20px + env(safe-area-inset-top)) 16px calc(100px + env(safe-area-inset-bottom))}
+  h1{font-size:34px}
+  .head{margin-bottom:18px}
+  .card{border-radius:18px;padding:16px}
+  .card.list{padding:2px 16px}
+  .big{font-size:44px}
+  .hero{gap:18px}
+  .hide-phone{display:none!important}
+  .hrow{flex-wrap:wrap}
+  .hrow .days{width:100%;grid-template-columns:repeat(7,1fr)}
+  .hrow .d{width:100%;height:auto;aspect-ratio:1;max-width:42px;justify-self:center}
+  .editgrid{grid-template-columns:1fr 1fr auto;}
+  .editgrid .nm{grid-column:1 / -1}
+  .todo .x{opacity:1}
+  .grow b.wrap{white-space:normal;line-height:1.25}
+  input.w{width:58px}
+  .thumb{width:58px;height:34px}
+  .ttbody{max-height:calc(100vh - 330px)}
+  .sheet-bg{align-items:flex-end;padding:0}
+  .sheet{border-radius:22px 22px 0 0;max-width:none;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+  .evgrid{grid-template-columns:1fr 1fr}
+  .evgrid label:first-child{grid-column:1 / -1}
+  .navbtn span.lbl{font-size:9.5px}
+  #chatFab{bottom:calc(86px + env(safe-area-inset-bottom));right:16px;width:52px;height:52px}
+  #chatPanel{left:8px;right:8px;width:auto;max-width:none;bottom:calc(78px + env(safe-area-inset-bottom));height:calc(100vh - 150px - env(safe-area-inset-top))}
   input,select,textarea{font-size:16px}  /* stops iPhone zooming in when you tap a field */
 }
 </style>
 </head>
 <body>
 <nav class="side">
-  <div class="brand">My Dashboard</div>
-  <button class="navbtn" data-page="week" onclick="go('week')">📅 <span class="lbl">Weekly Tracker</span></button>
-  <button class="navbtn" data-page="budget" onclick="go('budget')">💰 <span class="lbl">Budget Planner</span></button>
-  <button class="navbtn" data-page="today" onclick="go('today')">✅ <span class="lbl">Today's To-Do</span></button>
-  <button class="navbtn" data-page="gym" onclick="go('gym')">🏋️ <span class="lbl">Gym Schedule</span></button>
-  <button class="navbtn" data-page="settings" onclick="go('settings')">⚙️ <span class="lbl">Settings</span></button>
-  <div class="spacer"></div>
-  <button class="navbtn extra" onclick="openWidget()">🪟 <span class="lbl">Open to-do widget</span></button>
-  <button class="navbtn extra" onclick="exportData()">⬇️ <span class="lbl">Backup (export)</span></button>
-  <button class="navbtn extra" onclick="document.getElementById('importFile').click()">⬆️ <span class="lbl">Restore (import)</span></button>
+  <div class="brand">Dashboard</div>
+  <button class="navbtn" data-page="today" onclick="go('today')"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9.5"/></svg><span class="lbl">Today</span></button>
+  <button class="navbtn" data-page="timetable" onclick="go('timetable')"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg><span class="lbl">Timetable</span></button>
+  <button class="navbtn" data-page="week" onclick="go('week')"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span class="lbl">Habits</span></button>
+  <button class="navbtn" data-page="gym" onclick="go('gym')"><svg class="i" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span class="lbl">Workout</span></button>
+  <button class="navbtn" data-page="budget" onclick="go('budget')"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13.5" rx="2.5"/><path d="M3 10h18M15.5 14.5h2"/></svg><span class="lbl">Money</span></button>
+  <button class="navbtn" data-page="settings" onclick="go('settings')"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span class="lbl">Settings</span></button>
   <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(this.files[0])">
-  <div class="small extra">Saved automatically in this browser.</div>
 </nav>
 <main id="app"></main>
+<div id="sheet"></div>
 
-<button id="chatFab" onclick="toggleChat()" title="Ask AI">💬</button>
+<button id="chatFab" onclick="toggleChat()" title="Ask AI" aria-label="Ask AI"><svg class="i" viewBox="0 0 24 24"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/><path d="M18.5 16v4M16.5 18h4"/></svg></button>
 <div id="chatPanel" class="hidden">
-  <div class="chat-head"><b>✨ AI assistant</b>
-    <button class="btn ghost" onclick="newChat()" title="New chat">🗑️</button>
-    <button class="btn ghost" onclick="chatSettings(true)" title="Settings">⚙️</button>
-    <button class="btn ghost" onclick="toggleChat()" title="Close">✕</button></div>
+  <div class="chat-head"><b>Assistant</b>
+    <button class="iconbtn" onclick="newChat()" title="New chat">↺</button>
+    <button class="iconbtn" onclick="chatSettings(true)" title="API key & model">⚙</button>
+    <button class="iconbtn" onclick="toggleChat()" title="Close">✕</button></div>
   <div id="chatBody" class="chat-body"></div>
   <div id="chatFoot" class="chat-foot">
-    <textarea id="chatInput" class="field" placeholder="Ask me to add, edit or look something up…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"></textarea>
+    <textarea id="chatInput" class="field" placeholder="Add, change or look something up…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"></textarea>
     <button id="chatSend" class="btn primary" onclick="sendChat()">Send</button>
   </div>
 </div>
@@ -227,7 +278,8 @@ body.widget .hide-in-widget{display:none}
    localStorage (a small storage space on your computer) after every change.
    ===================================================================== */
 const KEY = 'lifeDashboard.v1';
-const PALETTE = ['#f28bb3','#f6a97a','#f5cf6b','#8fd6a5','#9bb3f5','#c79bf5','#7fd8e0','#ff8f8f'];
+const PALETTE = ['#0a84ff','#30d158','#ff9f0a','#bf5af2','#ff375f','#64d2ff','#ffd60a','#ac8e68'];
+const OLD_PALETTE = ['#f28bb3','#f6a97a','#f5cf6b','#8fd6a5','#9bb3f5','#c79bf5','#7fd8e0','#ff8f8f'];
 const uid  = () => Math.random().toString(36).slice(2, 9);
 const pad  = n => String(n).padStart(2, '0');
 const ymd  = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -254,7 +306,11 @@ function localSave() {
 }
 // Every change: save on this device, then (if signed in) upload to the cloud a moment later.
 function save() { S._t = Date.now(); localSave(); queueCloudPush(); }
-function ensureShape() { if (!S.gym) S.gym = gymDefaults(); S.weekNotes = S.weekNotes || {}; S.checks = S.checks || {}; S.todos = S.todos || {}; }
+function ensureShape() {
+  if (!S.gym) S.gym = gymDefaults(); S.weekNotes = S.weekNotes || {}; S.checks = S.checks || {}; S.todos = S.todos || {}; S.events = S.events || [];
+  // switch categories still using the old pastel colours to the new palette
+  Object.values((S.budget && S.budget.months) || {}).forEach(m => (m.cats || []).forEach(c => { const i = OLD_PALETTE.indexOf(c.color); if (i >= 0) c.color = PALETTE[i]; }));
+}
 let S = load();
 ensureShape();   // older saves get the gym plan added
 
@@ -280,7 +336,7 @@ async function initCloud() {
       const u = session ? session.user : null;
       if ((u && u.id) !== (sbUser && sbUser.id)) { sbUser = u; if (u) pullCloud(); else sync.state = 'off'; render(); }
     });
-    if (sbUser) await pullCloud();
+    if (sbUser) { await pullCloud(); loadReminders(); }   // also keeps reminders on this device's time zone
   } catch (e) { sync.state = 'error'; sync.err = 'Could not load cloud sync (offline?)'; }
   render();
 }
@@ -341,31 +397,32 @@ function gymDefaults() {
 }
 
 const todayKey = () => ymd(new Date());
-let view = { week: mondayOf(new Date()), month: todayKey().slice(0,7), day: todayKey(), range: 30 };
+let view = { week: mondayOf(new Date()), month: todayKey().slice(0,7), day: todayKey(), range: 30, edit: null, tt: { date: todayKey(), mode: null, scroll: null } };
 
 /* ---------------- tiny chart helpers (no libraries) ---------------- */
 function donut(segs, size = 160, th = 20, center = '', sub = '') {
-  const r = (size - th) / 2 - 4, C = 2 * Math.PI * r, mid = size / 2;
+  const r = (size - th) / 2 - 2, C = 2 * Math.PI * r, mid = size / 2;
   const total = segs.reduce((a, s) => a + Math.max(0, s.value), 0);
   let off = 0;
   const arcs = total ? segs.filter(s => s.value > 0).map(s => {
     const len = s.value / total * C;
-    const el = `<circle class="${s.label ? 'seg' : ''}" r="${r}" cx="${mid}" cy="${mid}" fill="none" stroke="${s.color}" stroke-width="${th}"
+    const el = `<circle r="${r}" cx="${mid}" cy="${mid}" fill="none" stroke="${s.color}" stroke-width="${th}" stroke-linecap="${s.round ? 'round' : 'butt'}"
       stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}">${s.label ? `<title>${esc(s.label)}: ${esc(s.title ?? s.value)}</title>` : ''}</circle>`;
     off += len; return el;
   }).join('') : '';
-  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="flex-shrink:0">
-    <g transform="rotate(-90 ${mid} ${mid})"><circle r="${r}" cx="${mid}" cy="${mid}" fill="none" stroke="#3a3140" stroke-width="${th}"/>${arcs}</g>
-    <text x="50%" y="${sub ? '46%' : '50%'}" text-anchor="middle" dominant-baseline="central" fill="#f3eef5" font-size="${size/6.5}" font-weight="800">${center}</text>
-    ${sub ? `<text x="50%" y="62%" text-anchor="middle" dominant-baseline="central" fill="#a99fae" font-size="${size/13}">${sub}</text>` : ''}</svg>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="flex-shrink:0;display:block">
+    <g transform="rotate(-90 ${mid} ${mid})"><circle r="${r}" cx="${mid}" cy="${mid}" fill="none" stroke="#2a2a2e" stroke-width="${th}"/>${arcs}</g>
+    <text x="50%" y="${sub ? '45%' : '50%'}" text-anchor="middle" dominant-baseline="central" fill="#fff" font-size="${size / 5}" font-weight="800" font-family="inherit">${center}</text>
+    ${sub ? `<text x="50%" y="64%" text-anchor="middle" dominant-baseline="central" fill="#8e8e93" font-size="${size / 12}" font-family="inherit">${sub}</text>` : ''}</svg>`;
 }
-const ring = (pct, color, size = 110) => donut([{ value: pct, color }, { value: Math.max(0, 100 - pct), color: 'transparent' }], size, 14, pct + '%');
-const miniRing = (pct, color) => `<span title="${pct}%" style="display:inline-flex;vertical-align:middle">${donut([{ value: pct, color }, { value: Math.max(0, 100 - pct), color: 'transparent' }], 30, 5)}</span>`;
+const ring = (pct, color = '#30d158', size = 120, th = 12, label) => pct >= 100
+  ? donut([{ value: 1, color }], size, th, label ?? '✓')
+  : donut([{ value: pct, color, round: true }, { value: Math.max(0, 100 - pct), color: 'transparent' }], size, th, label ?? pct + '%');
 
 // Smooth area line chart (values 0–100). Hover a point to see its value.
-function lineChart(points, w = 900, h = 220) {
-  if (points.length < 2) return '<div class="empty">Tick some habits to see your consistency line.</div>';
-  const P = { l: 36, r: 10, t: 12, b: 24 }, iw = w - P.l - P.r, ih = h - P.t - P.b;
+function lineChart(points, w = innerWidth < 700 ? 380 : 760, h = innerWidth < 700 ? 180 : 200) {
+  if (points.length < 2) return '<div class="empty">Tick some habits to see your line.</div>';
+  const P = { l: 34, r: 8, t: 10, b: 24 }, iw = w - P.l - P.r, ih = h - P.t - P.b;
   const xy = points.map((p, i) => [P.l + i / (points.length - 1) * iw, P.t + ih - p.v / 100 * ih]);
   let d = `M${xy[0][0]},${xy[0][1]}`;
   for (let i = 0; i < xy.length - 1; i++) {           // Catmull-Rom → Bezier = smooth curve
@@ -373,42 +430,48 @@ function lineChart(points, w = 900, h = 220) {
     const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
     d += ` C${c1[0]},${Math.min(P.t + ih, Math.max(P.t, c1[1]))} ${c2[0]},${Math.min(P.t + ih, Math.max(P.t, c2[1]))} ${p2[0]},${p2[1]}`;
   }
-  const grid = [0, 25, 50, 75, 100].map(v => { const y = P.t + ih - v / 100 * ih; return `<line x1="${P.l}" x2="${w - P.r}" y1="${y}" y2="${y}" stroke="#3a3140" stroke-dasharray="3 4"/><text x="${P.l - 6}" y="${y}" fill="#a99fae" font-size="11" text-anchor="end" dominant-baseline="central">${v}%</text>`; }).join('');
-  const step = Math.ceil(points.length / 8);
-  const last = points.length - 1;
+  const grid = [0, 50, 100].map(v => { const y = P.t + ih - v / 100 * ih; return `<line x1="${P.l}" x2="${w - P.r}" y1="${y}" y2="${y}" stroke="#2a2a2e"/><text x="${P.l - 8}" y="${y}" fill="#8e8e93" font-size="12" text-anchor="end" dominant-baseline="central">${v}%</text>`; }).join('');
+  const step = Math.ceil(points.length / 6), last = points.length - 1;
   const xl = points.map((p, i) => (i % step === 0 && last - i >= step / 2) || i === last
-    ? `<text x="${xy[i][0]}" y="${h - 6}" fill="#a99fae" font-size="11" text-anchor="${i === last ? 'end' : i === 0 ? 'start' : 'middle'}">${p.label}</text>` : '').join('');
-  const dots = points.map((p, i) => `<g class="pt"><rect x="${xy[i][0] - iw / points.length / 2}" y="${P.t}" width="${iw / points.length}" height="${ih}" fill="transparent"/><circle cx="${xy[i][0]}" cy="${xy[i][1]}" r="4.5" fill="#f28bb3" stroke="#17131a" stroke-width="2"/><title>${p.tip}: ${p.v}%</title></g>`).join('');
+    ? `<text x="${xy[i][0]}" y="${h - 4}" fill="#8e8e93" font-size="12" text-anchor="${i === last ? 'end' : i === 0 ? 'start' : 'middle'}">${p.label}</text>` : '').join('');
+  const dots = points.map((p, i) => `<g class="pt"><rect x="${xy[i][0] - iw / points.length / 2}" y="${P.t}" width="${iw / points.length}" height="${ih}" fill="transparent"/><title>${p.tip}: ${p.v}%</title></g>`).join('');
   return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block">
-    <defs><linearGradient id="lg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f28bb3" stop-opacity=".45"/><stop offset="1" stop-color="#f28bb3" stop-opacity="0"/></linearGradient>
-      <linearGradient id="ls" x1="0" x2="1"><stop offset="0" stop-color="#9bb3f5"/><stop offset=".5" stop-color="#f28bb3"/><stop offset="1" stop-color="#f5cf6b"/></linearGradient></defs>
-    ${grid}<path d="${d} L${xy[xy.length - 1][0]},${P.t + ih} L${xy[0][0]},${P.t + ih} Z" fill="url(#lg)"/>
-    <path d="${d}" fill="none" stroke="url(#ls)" stroke-width="2.5"/>${xl}${dots}</svg>`;
+    <defs><linearGradient id="lg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#30d158" stop-opacity=".28"/><stop offset="1" stop-color="#30d158" stop-opacity="0"/></linearGradient></defs>
+    ${grid}<path d="${d} L${xy[last][0]},${P.t + ih} L${xy[0][0]},${P.t + ih} Z" fill="url(#lg)"/>
+    <path d="${d}" fill="none" stroke="#30d158" stroke-width="2.5"/>
+    <circle cx="${xy[last][0]}" cy="${xy[last][1]}" r="4.5" fill="#30d158" stroke="#121214" stroke-width="2"/>${xl}${dots}</svg>`;
 }
-const bar = (pct, color) => `<div class="bar"><i style="width:${Math.max(0, Math.min(100, pct))}%;background:${color}"></i></div>`;
+const bar = (pct, color) => `<div class="bar"><i style="width:${Math.max(0, Math.min(100, pct))}%${color ? ';background:' + color : ''}"></i></div>`;
+const pager = (fn, label) => `<div class="tools"><button class="iconbtn" onclick="${fn}(-1)" aria-label="Previous">‹</button><button class="iconbtn" onclick="${fn}(1)" aria-label="Next">›</button>${label || ''}</div>`;
+const editBtn = page => `<button class="btn sm" onclick="view.edit=view.edit==='${page}'?null:'${page}';render()">${view.edit === page ? 'Done' : 'Edit'}</button>`;
+const editing = page => view.edit === page;
 
 /* =====================================================================
-   ROUTER – which page to show (#week, #budget, #today, #widget)
+   ROUTER – which page to show (#today, #week, #gym, #budget, #settings, #widget)
    ===================================================================== */
-function go(p) { location.hash = p; }
+function go(p) { if (view.edit && view.edit !== p) view.edit = null; location.hash = p; window.scrollTo(0, 0); }
 function render() {
-  const page = (location.hash || '#week').slice(1);
+  const page = (location.hash || '#today').slice(1);
   document.body.classList.toggle('widget', page === 'widget');
   document.querySelectorAll('.navbtn[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === page));
   const app = document.getElementById('app');
-  if (page === 'budget') app.innerHTML = renderBudget();
-  else if (page === 'today' || page === 'widget') app.innerHTML = renderToday(page === 'widget');
-  else if (page === 'gym') app.innerHTML = renderGym();
-  else if (page === 'settings') app.innerHTML = renderSettings();
-  else app.innerHTML = renderWeek();
+  let html;
+  if (page === 'budget') html = renderBudget();
+  else if (page === 'week') html = renderWeek();
+  else if (page === 'gym') html = renderGym();
+  else if (page === 'timetable') html = renderTimetable();
+  else if (page === 'settings') html = renderSettings();
+  else html = renderToday(page === 'widget');
+  app.innerHTML = `<div class="page">${html}</div>`;
+  if (page === 'timetable') ttAfterRender();
 }
-window.addEventListener('hashchange', render);
+window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
 // if the widget window and main window are both open, keep them in sync
 window.addEventListener('storage', e => { if (e.key === KEY) { S = load(); render(); } });
 function update() { save(); render(); }
 
 /* =====================================================================
-   PAGE 1 – WEEKLY TRACKER
+   PAGE – HABITS (weekly tracker)
    ===================================================================== */
 const isOn = (k, id) => !!(S.checks[k] && S.checks[k][id]);
 function weekStats(monday) {
@@ -418,122 +481,62 @@ function weekStats(monday) {
   const done = S.habits.reduce((a, h, i) => a + Math.min(per[i], h.target), 0);
   return { keys, per, pct: target ? Math.round(done / target * 100) : 0, done, target };
 }
-// % of habits ticked on one day, and averaged over a date range (only counts days up to today)
+// % of habits ticked on one day
 const dayPct = k => S.habits.length ? Math.round(S.habits.filter(h => isOn(k, h.id)).length / S.habits.length * 100) : 0;
-function rangePct(from, to) {
-  const end = to > new Date() ? new Date() : to; let sum = 0, n = 0;
-  for (let d = new Date(from); d <= end; d = addDays(d, 1)) { sum += dayPct(ymd(d)); n++; }
-  return n ? Math.round(sum / n) : 0;
-}
 function renderConsistency() {
   const now = new Date(), t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const periods = [
-    ['☀️ Today', dayPct(ymd(t0)), '#f6a97a'],
-    ['📅 This week', rangePct(mondayOf(t0), t0), '#8fd6a5'],
-    ['🌙 This month', rangePct(new Date(t0.getFullYear(), t0.getMonth(), 1), t0), '#9bb3f5'],
-    ['🪐 This year', rangePct(new Date(t0.getFullYear(), 0, 1), t0), '#c79bf5'],
-  ];
   // chart starts at your first tick (so it isn't a flat zero line) but shows at least 14 days
   const firstTick = Object.keys(S.checks).filter(k => Object.keys(S.checks[k]).length).sort()[0];
   let start = addDays(t0, -(view.range - 1));
   const minStart = addDays(t0, -13);
   if (firstTick && parse(firstTick) > start) start = parse(firstTick) < minStart ? parse(firstTick) : minStart;
   const pts = [];
-  for (let d = new Date(start); d <= t0; d = addDays(d, 1)) {
-    const k = ymd(d);
-    pts.push({ v: dayPct(k), label: fmtDay(d, { month: 'short', day: 'numeric' }), tip: fmtDay(d, { weekday: 'short', month: 'short', day: 'numeric' }) });
-  }
-  // weekly averages are smoother for long ranges
+  for (let d = new Date(start); d <= t0; d = addDays(d, 1))
+    pts.push({ v: dayPct(ymd(d)), label: fmtDay(d, { month: 'short', day: 'numeric' }), tip: fmtDay(d, { weekday: 'short', month: 'short', day: 'numeric' }) });
   const shown = view.range > 90 ? pts.reduce((acc, p, i) => { const g = Math.floor(i / 7); (acc[g] = acc[g] || { s: 0, n: 0, label: p.label, tip: 'Week of ' + p.tip }); acc[g].s += p.v; acc[g].n++; return acc; }, [])
       .map(g => ({ v: Math.round(g.s / g.n), label: g.label, tip: g.tip })) : pts;
   const avg = pts.length ? Math.round(pts.reduce((a, p) => a + p.v, 0) / pts.length) : 0;
-  return `<div class="card" style="margin-bottom:16px">
-    <div class="toprow" style="margin-bottom:12px"><h3 style="margin:0">Consistency — % of habits done each day</h3>
-      <div class="seg-btns">${[[14,'2 wks'],[30,'30 days'],[90,'90 days'],[365,'Year']].map(([n, l]) => `<button class="btn ${view.range === n ? 'on' : ''}" onclick="view.range=${n};render()">${l}</button>`).join('')}</div></div>
-    <div class="periods">${periods.map(([l, p, c]) => `<div class="period">${donut([{ value: p, color: c }, { value: 100 - p, color: 'transparent' }], 44, 6)}<div><b>${p}%</b><span class="muted" style="font-size:12px">${l}</span></div></div>`).join('')}</div>
-    ${lineChart(shown)}
-    <div class="muted" style="text-align:center;font-size:12px;margin-top:6px">AVERAGE ${avg}% · hover the line for each day</div>
-  </div>`;
+  return `<div class="sec"><h3>Consistency</h3><div class="seg">${[[14, '2W'], [30, '1M'], [90, '3M'], [365, '1Y']].map(([n, l]) => `<button class="${view.range === n ? 'on' : ''}" onclick="view.range=${n};render()">${l}</button>`).join('')}</div></div>
+  <div class="card"><div style="display:flex;align-items:baseline;gap:8px;margin-bottom:10px"><span style="font-size:28px;font-weight:800">${avg}%</span><span class="muted">of habits done per day, on average</span></div>${lineChart(shown)}</div>`;
 }
 function renderWeek() {
-  const H = S.habits, today = todayKey();
+  const H = S.habits, today = todayKey(), ed = editing('week');
   const days = [...Array(7)].map((_, i) => addDays(view.week, i));
-  const { keys, per, pct, done, target } = weekStats(view.week);
-  const perDay = keys.map(k => H.filter(h => isOn(k, h.id)).length);
-  const ticks = perDay.reduce((a, b) => a + b, 0);
-  const hit = H.filter((h, i) => per[i] >= h.target).length;
-  const maxDay = Math.max(1, H.length);
-
-  // "on track" = compare progress with how much of the week has passed
-  let status = '';
+  const { keys, per, pct } = weekStats(view.week);
   const isCurrent = keys.includes(today);
+  let verdict = '';
   if (isCurrent) {
     const expected = Math.round((keys.indexOf(today) + 1) / 7 * 100);
-    status = pct >= expected ? `<span class="pill good">On track 🌱</span>`
-           : pct >= expected - 15 ? `<span class="pill warn">Slightly behind</span>`
-           : `<span class="pill bad">Behind — push! 🔥</span>`;
-  } else if (view.week < mondayOf(new Date())) {
-    status = `<span class="pill ${pct >= 80 ? 'good' : pct >= 50 ? 'warn' : 'bad'}">Week finished</span>`;
+    verdict = pct >= expected ? '<span class="ok">On track</span>' : pct >= expected - 15 ? '<span class="warn">Slightly behind</span>' : '<span class="over">Behind</span>';
   }
-
-  // last 8 weeks history
-  const hist = [...Array(8)].map((_, i) => { const m = addDays(view.week, -7 * (7 - i)); return { m, pct: weekStats(m).pct }; });
-
-  const label = `${fmtDay(days[0], {month:'short', day:'numeric'})} – ${fmtDay(days[6], {month:'short', day:'numeric', year:'numeric'})}`;
-  const rows = H.map((h, i) => `<tr>
-      <td><input class="emoji" value="${esc(h.emoji)}" onchange="setHabit('${h.id}','emoji',this.value)" title="Emoji (Win + . opens the emoji picker)"></td>
-      <td style="white-space:nowrap"><input type="color" value="${h.color}" onchange="setHabit('${h.id}','color',this.value)" title="Colour">
-          <input class="name" value="${esc(h.name)}" onchange="setHabit('${h.id}','name',this.value)"></td>
-      ${keys.map(k => `<td class="c ${k === today ? 'today' : ''}"><button class="tick ${isOn(k, h.id) ? 'on' : ''}" style="--c:${h.color}" onclick="toggleCheck('${k}','${h.id}')"></button></td>`).join('')}
-      <td class="prog"><div class="pl">${miniRing(Math.min(100, Math.round(per[i] / h.target * 100)), h.color)}&nbsp;<b>${per[i]}</b>&nbsp;/<input class="num" type="number" min="1" max="7" value="${h.target}" onchange="setHabit('${h.id}','target',this.value)" title="Target days per week"></div>
-          ${bar(per[i] / h.target * 100, h.color)}</td>
-      <td><button class="btn ghost" onclick="delHabit('${h.id}')" title="Delete habit">✕</button></td></tr>`).join('');
+  const label = `${fmtDay(days[0], { month: 'short', day: 'numeric' })} – ${fmtDay(days[6], { month: 'short', day: 'numeric' })}`;
+  const L = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+  const rows = H.map((h, i) => ed ? `<div class="row">
+      <input class="field grow" value="${esc(h.name)}" onchange="setHabit('${h.id}','name',this.value)">
+      <input class="field" type="number" min="1" max="7" style="width:70px;text-align:center" value="${h.target}" onchange="setHabit('${h.id}','target',this.value)" title="Days per week">
+      <span class="muted hide-phone">/ week</span>
+      <button class="btn ghost" onclick="delHabit('${h.id}')" aria-label="Delete">✕</button></div>`
+    : `<div class="row hrow">
+      <div class="grow"><b>${esc(h.name)}</b><small>${per[i]} of ${h.target} this week${per[i] >= h.target ? ' · <span class="ok">done</span>' : ''}</small></div>
+      <div class="days">${keys.map((k, j) => `<button class="d ${isOn(k, h.id) ? 'on' : ''} ${k === today ? 'now' : ''} ${k > today ? 'fut' : ''}" onclick="toggleCheck('${k}','${h.id}')" aria-label="${esc(h.name)} ${fmtDay(days[j], { weekday: 'long' })}">${L[j]}</button>`).join('')}</div></div>`).join('');
 
   return `
-  <div class="toprow">
-    <div><h1>Weekly Tracker</h1><div class="sub">Small steps, every day.</div></div>
-    <div class="pager"><button class="btn" onclick="weekShift(-1)">←</button><button class="btn" onclick="weekShift(0)">This week</button>
-      <b style="min-width:190px;text-align:center">${label}</b><button class="btn" onclick="weekShift(1)">→</button></div>
-  </div>
-
-  <div class="grid cards">
-    <div class="card"><h3>Week progress</h3><div class="stat">${ring(pct, '#f28bb3')}<div><div class="big">${done}<span class="muted" style="font-size:16px"> / ${target}</span></div><div class="muted">target ticks</div>${status}</div></div></div>
-    <div class="card"><h3>Habits completed</h3><div class="stat">${ring(H.length ? Math.round(hit / H.length * 100) : 0, '#9bb3f5')}<div><div class="big">${hit}<span class="muted" style="font-size:16px"> / ${H.length}</span></div><div class="muted">hit their weekly target</div></div></div></div>
-    <div class="card"><h3>Total ticks</h3><div class="big">${ticks}</div><div class="muted">things done this week</div>
-      <div style="margin-top:14px" class="muted">Best day: <b style="color:var(--text)">${ticks ? fmtDay(days[perDay.indexOf(Math.max(...perDay))], {weekday:'long'}) : '—'}</b></div></div>
-  </div>
-
-  <div class="card" style="margin-bottom:16px"><h3>Habits — click a box to tick it, click any text to edit</h3>
-    <div class="scroll"><table class="habits">
-      <tr><th></th><th>Habit</th>${days.map((d, i) => `<th class="c ${keys[i] === today ? 'today' : ''}">${fmtDay(d, {weekday:'short'}).slice(0,2)}<br>${d.getDate()}</th>`).join('')}<th>Done / target</th><th></th></tr>
-      ${rows || `<tr><td colspan="11" class="empty">No habits yet — add one below.</td></tr>`}
-    </table></div>
-    <div class="addrow"><button class="btn primary" onclick="addHabit()">+ Add habit</button></div>
-  </div>
-
-  ${renderConsistency()}
-
-  <div class="grid two">
-    <div class="card"><h3>Ticks per day</h3><div class="vbars">
-      ${perDay.map((v, i) => `<div class="col" title="${v} of ${H.length}"><span class="v">${v}</span><div class="b" style="height:${v / maxDay * 100}%"></div><small>${fmtDay(days[i], {weekday:'short'})}</small></div>`).join('')}
-    </div></div>
-    <div class="card"><h3>Last 8 weeks — completion %</h3><div class="vbars">
-      ${hist.map(w => `<div class="col" title="Week of ${fmtDay(w.m, {month:'short', day:'numeric'})}"><span class="v">${w.pct}%</span><div class="b" style="height:${w.pct}%;background:linear-gradient(180deg,var(--blue),var(--pink))"></div><small>${fmtDay(w.m, {month:'numeric', day:'numeric'})}</small></div>`).join('')}
-    </div></div>
-  </div>
-
-  <div class="card"><h3>Notes & wins this week</h3>
-    <textarea placeholder="e.g. Sent 12 applications, finished module 3, had coffee with Sam…" onchange="setWeekNote(this.value)">${esc(S.weekNotes[keys[0]] || '')}</textarea></div>`;
+  <div class="head"><div><div class="eyebrow">${isCurrent ? 'This week' : label}</div><h1>Habits</h1></div>${pager('weekShift', editBtn('week'))}</div>
+  <div class="card"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div><span class="big">${pct}%</span> <span class="muted">of this week's goal</span></div><div style="font-weight:600">${verdict || label}</div></div>
+    <div style="margin-top:14px">${bar(pct)}</div></div>
+  <div class="card list">${rows || '<div class="empty">No habits yet.</div>'}</div>
+  ${ed ? `<button class="btn primary" onclick="addHabit()">+ Add habit</button>` : ''}
+  ${renderConsistency()}`;
 }
-function weekShift(n) { view.week = n === 0 ? mondayOf(new Date()) : addDays(view.week, 7 * n); render(); }
+function weekShift(n) { view.week = addDays(view.week, 7 * n); render(); }
 function toggleCheck(k, id) { S.checks[k] = S.checks[k] || {}; if (S.checks[k][id]) delete S.checks[k][id]; else S.checks[k][id] = true; update(); }
 function setHabit(id, f, v) { const h = S.habits.find(x => x.id === id); if (!h) return; h[f] = f === 'target' ? Math.max(1, Math.min(7, Math.round(num(v)) || 1)) : v; update(); }
 function addHabit() { S.habits.push({ id: uid(), emoji: '⭐', name: 'New habit', target: 3, color: PALETTE[S.habits.length % PALETTE.length] }); update(); }
 function delHabit(id) { const h = S.habits.find(x => x.id === id); if (confirm(`Delete "${h.name}" and all its ticks?`)) { S.habits = S.habits.filter(x => x.id !== id); update(); } }
-function setWeekNote(v) { S.weekNotes[ymd(view.week)] = v; save(); }
 
 /* =====================================================================
-   PAGE 2 – BUDGET PLANNER (one budget per month)
+   PAGE – MONEY (one budget per month)
    ===================================================================== */
 function getMonth(key) {
   const M = S.budget.months;
@@ -544,204 +547,185 @@ function getMonth(key) {
     M[key] = p ? { income: p.income, savingsGoal: p.savingsGoal, fixed: p.fixed.map(f => ({ ...f, id: uid(), paid: false })), cats: p.cats.map(c => ({ ...c })), tx: [] }
       : { income: 0, savingsGoal: 0,
           fixed: ['Rent', 'Bills / utilities', 'Phone & internet', 'Subscriptions'].map(name => ({ id: uid(), name, amount: 0, paid: false })),
-          cats: [['Groceries',300],['Eating out',150],['Transport',100],['Personal',100],['Fun',100]].map(([name, limit], i) => ({ id: uid(), name, limit, color: PALETTE[i] })),
+          cats: [['Groceries', 300], ['Eating out', 150], ['Transport', 100], ['Personal', 100], ['Fun', 100]].map(([name, limit], i) => ({ id: uid(), name, limit, color: PALETTE[i] })),
           tx: [] };
     save();
   }
   return M[key];
 }
-const money = n => (n < 0 ? '-' : '') + S.budget.currency + Math.abs(Math.round(n * 100) / 100).toLocaleString(undefined, { maximumFractionDigits: 2 });
+/* ---- currency: every amount is SAVED in AUD. The switch only changes how it's shown (and typed). ---- */
+const FX_KEY = KEY + '.fx';
+let fx = (() => { try { return JSON.parse(localStorage.getItem(FX_KEY)) || { rate: 59.78, date: '' }; } catch (e) { return { rate: 59.78, date: '' }; } })();
+async function loadRate() {   // today's AUD → INR rate (free, no key needed), fetched at most once a day
+  if (fx.date === todayKey()) return;
+  try {
+    const r = await fetch('https://api.frankfurter.dev/v1/latest?base=AUD&symbols=INR');
+    const j = await r.json();
+    if (j && j.rates && j.rates.INR) { fx = { rate: j.rates.INR, date: todayKey() }; try { localStorage.setItem(FX_KEY, JSON.stringify(fx)); } catch (e) {} if ((location.hash || '').startsWith('#budget')) render(); }
+  } catch (e) { /* offline: keep the last known rate */ }
+}
+const inINR = () => S.budget.show === 'INR';
+const toShow = aud => inINR() ? aud * fx.rate : aud;              // AUD → what's on screen
+const fromShow = v => inINR() ? num(v) / fx.rate : num(v);        // what you typed → AUD
+const showVal = aud => Math.round(toShow(num(aud)) * 100) / 100;  // value for an input box
+const money = n => { const v = toShow(n); return (v < 0 ? '-' : '') + (inINR() ? '₹' : 'A$') + Math.abs(v).toLocaleString(inINR() ? 'en-IN' : 'en-AU', { maximumFractionDigits: inINR() ? 0 : 2 }); };
+function setShow(c) { S.budget.show = c; update(); }
 
 function renderBudget() {
-  const key = view.month, B = getMonth(key);
+  const key = view.month, B = getMonth(key), ed = editing('budget');
+  loadRate();
   const [y, m] = key.split('-').map(Number);
   const label = new Date(y, m - 1, 1).toLocaleString(undefined, { month: 'long', year: 'numeric' });
+  const isNow = key === todayKey().slice(0, 7);
   const fixedTotal = B.fixed.reduce((a, f) => a + num(f.amount), 0);
   const paidCount = B.fixed.filter(f => f.paid).length;
   const spent = id => B.tx.filter(t => t.catId === id).reduce((a, t) => a + num(t.amount), 0);
   const varSpent = B.tx.reduce((a, t) => a + num(t.amount), 0);
-  const limits = B.cats.reduce((a, c) => a + num(c.limit), 0);
-  const left = num(B.income) - fixedTotal - varSpent - num(B.savingsGoal);
-  const unplanned = num(B.income) - fixedTotal - limits - num(B.savingsGoal);
-
-  const segs = [
-    { label: 'Fixed bills', value: fixedTotal, color: '#7a6a85' },
-    ...B.cats.map(c => ({ label: c.name, value: spent(c.id), color: c.color })),
-    { label: 'Savings goal', value: num(B.savingsGoal), color: '#8fd6a5' },
-    { label: 'Still available', value: Math.max(0, left), color: '#4a4052' },
-  ];
+  const income = num(B.income);
+  const left = income - fixedTotal - varSpent - num(B.savingsGoal);
+  const usedPct = income ? Math.round((fixedTotal + varSpent) / income * 100) : 0;
+  const segs = [{ label: 'Bills', value: fixedTotal, color: '#636366' }, ...B.cats.map(c => ({ label: c.name, value: spent(c.id), color: c.color })),
+    { label: 'Left', value: Math.max(0, left), color: '#2a2a2e' }];
   segs.forEach(s => s.title = money(s.value));
-  const usedPct = num(B.income) ? Math.round((fixedTotal + varSpent) / num(B.income) * 100) : 0;
-  const catSel = B.cats.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
-  const defDate = key === todayKey().slice(0, 7) ? todayKey() : key + '-01';
   const tx = [...B.tx].sort((a, b) => b.date.localeCompare(a.date));
+  const shownTx = view.allTx ? tx : tx.slice(0, 6);
+
+  const hero = ed ? `<div class="card"><div class="addrow" style="margin-top:0">
+      <label class="grow"><div class="eyebrow" style="margin-bottom:6px">Monthly income</div><input class="field" style="width:100%" type="number" value="${showVal(B.income)}" onchange="setMonth('income',this.value)"></label>
+      <label class="grow"><div class="eyebrow" style="margin-bottom:6px">Savings target</div><input class="field" style="width:100%" type="number" value="${showVal(B.savingsGoal)}" onchange="setMonth('savingsGoal',this.value)"></label></div></div>`
+    : `<div class="card hero"><div class="grow">
+      <div class="eyebrow">Left to spend</div>
+      <div class="big ${left < 0 ? 'over' : ''}" style="margin-top:6px">${money(left)}</div>
+      <div class="sub">${income ? `${usedPct}% of ${money(income)} used${num(B.savingsGoal) ? ' · ' + money(num(B.savingsGoal)) + ' saved' : ''}` : 'Tap Edit to set your monthly income'}</div>
+      <div style="margin-top:14px">${bar(usedPct, usedPct > 100 ? 'var(--red)' : usedPct > 85 ? 'var(--orange)' : '')}</div></div>
+      <div class="hide-phone">${donut(segs, 128, 14)}</div></div>`;
+
+  const cats = B.cats.map(c => { const s = spent(c.id), l = num(c.limit), p = l ? s / l * 100 : (s ? 100 : 0);
+    return ed ? `<div class="row"><span class="dot" style="background:${c.color}"></span><input class="field grow" value="${esc(c.name)}" onchange="setCat('${c.id}','name',this.value)">
+        <input class="field num" type="number" value="${showVal(c.limit)}" onchange="setCat('${c.id}','limit',this.value)" title="Monthly limit"><button class="btn ghost" onclick="delCat('${c.id}')" aria-label="Delete">✕</button></div>`
+      : `<div class="cat"><div class="top"><span class="dot" style="background:${c.color}"></span><b class="grow" style="font-weight:600">${esc(c.name)}</b>
+        <span class="right"><b class="${s > l && l ? 'over' : ''}">${money(s)}</b> <span class="muted">/ ${money(l)}</span></span></div>${bar(p, p > 100 ? 'var(--red)' : p > 85 ? 'var(--orange)' : c.color)}</div>`; }).join('');
+
+  const bills = B.fixed.map(f => ed ? `<div class="row"><input class="field grow" value="${esc(f.name)}" onchange="setFixed('${f.id}','name',this.value)">
+        <input class="field num" type="number" value="${showVal(f.amount)}" onchange="setFixed('${f.id}','amount',this.value)"><button class="btn ghost" onclick="delFixed('${f.id}')" aria-label="Delete">✕</button></div>`
+    : `<div class="row"><button class="chk ${f.paid ? 'on' : ''}" onclick="toggleFixed('${f.id}')" aria-label="Paid"></button><div class="grow"><b>${esc(f.name)}</b></div><b class="right ${f.paid ? 'muted' : ''}">${money(num(f.amount))}</b></div>`).join('');
 
   return `
-  <div class="toprow">
-    <div><h1>Budget Planner</h1><div class="sub">Know where every bit goes.</div></div>
-    <div class="pager"><span class="muted">Currency</span><input class="field" style="width:50px;text-align:center" value="${esc(S.budget.currency)}" onchange="setCurrency(this.value)">
-      <button class="btn" onclick="monthShift(-1)">←</button><button class="btn" onclick="monthShift(0)">This month</button>
-      <b style="min-width:140px;text-align:center">${label}</b><button class="btn" onclick="monthShift(1)">→</button></div>
-  </div>
+  <div class="head"><div><div class="eyebrow">${isNow ? 'This month' : label}</div><h1>Money</h1></div>${pager('monthShift', editBtn('budget'))}</div>
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:-6px 0 16px">
+    <div class="seg"><button class="${inINR() ? '' : 'on'}" onclick="setShow('AUD')">A$ AUD</button><button class="${inINR() ? 'on' : ''}" onclick="setShow('INR')">₹ INR</button></div>
+    <span class="muted" style="font-size:13px">1 AUD = ₹${fx.rate.toFixed(2)}${fx.date ? '' : ' (approx.)'}</span></div>
+  ${hero}
+  ${ed ? '' : `<div class="card"><div class="addrow" style="margin-top:0">
+      <input id="txAmt" class="field" type="number" inputmode="decimal" placeholder="Amount" style="width:120px" onkeydown="if(event.key==='Enter')addTx()">
+      <select id="txCat" class="field" style="flex:1;min-width:130px">${B.cats.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>
+      <input id="txNote" class="field" placeholder="Note" style="flex:2;min-width:120px" onkeydown="if(event.key==='Enter')addTx()">
+      <button class="btn primary" onclick="addTx()">Add spend</button></div></div>`}
 
-  <div class="grid cards money">
-    <div class="card"><h3>Income this month</h3><input class="num field big" style="width:100%" type="number" value="${B.income}" onchange="setMonth('income',this.value)"></div>
-    <div class="card"><h3>Savings target</h3><input class="num field big" style="width:100%" type="number" value="${B.savingsGoal}" onchange="setMonth('savingsGoal',this.value)"></div>
-    <div class="card"><h3>Spent so far</h3><div class="big">${money(fixedTotal + varSpent)}</div><div class="muted">${money(fixedTotal)} fixed + ${money(varSpent)} variable</div></div>
-    <div class="card"><h3>Left to spend</h3><div class="big ${left < 0 ? 'over' : ''}">${money(left)}</div>
-      <span class="pill ${left < 0 ? 'bad' : unplanned < 0 ? 'warn' : 'good'}">${left < 0 ? 'Over budget!' : unplanned < 0 ? 'Limits exceed income' : 'Looking good 💚'}</span></div>
-  </div>
+  <div class="sec"><h3>Spending</h3><span class="muted">${money(varSpent)}</span></div>
+  <div class="card list">${cats || '<div class="empty">No categories.</div>'}</div>
+  ${ed ? `<button class="btn" onclick="addCat()">+ Add category</button>` : ''}
 
-  <div class="grid two">
-    <div class="card"><h3>Where the money goes — hover the chart</h3>
-      <div class="stat" style="flex-wrap:wrap">${donut(segs, 200, 24, usedPct + '%', 'of income used')}
-        <div class="legend" style="flex:1;min-width:180px">${segs.filter(s => s.value > 0).map(s => `<div><span class="dot" style="background:${s.color}"></span>${esc(s.label)}<span class="amt">${money(s.value)}</span></div>`).join('') || '<div class="empty">Add your income and expenses to see the chart.</div>'}</div>
-      </div></div>
+  <div class="sec"><h3>Bills</h3><span class="muted">${paidCount} of ${B.fixed.length} paid · ${money(fixedTotal)}</span></div>
+  <div class="card list">${bills || '<div class="empty">No bills.</div>'}</div>
+  ${ed ? `<button class="btn" onclick="addFixed()">+ Add bill</button>` : ''}
 
-    <div class="card"><h3>Fixed expenses — ${paidCount}/${B.fixed.length} paid · ${money(fixedTotal)}</h3>
-      <table class="money"><tr><th>Paid</th><th>Name</th><th>Amount</th><th></th></tr>
-      ${B.fixed.map(f => `<tr><td><button class="tick ${f.paid ? 'on' : ''}" style="--c:var(--green)" onclick="toggleFixed('${f.id}')"></button></td>
-        <td><input value="${esc(f.name)}" onchange="setFixed('${f.id}','name',this.value)"></td>
-        <td><input class="num" type="number" value="${f.amount}" onchange="setFixed('${f.id}','amount',this.value)"></td>
-        <td><button class="btn ghost" onclick="delFixed('${f.id}')">✕</button></td></tr>`).join('')}
-      </table><div class="addrow"><button class="btn" onclick="addFixed()">+ Add fixed expense</button></div></div>
-  </div>
-
-  <div class="card" style="margin-bottom:16px"><h3>Variable spending — limits per category</h3>
-    <table class="money"><tr><th></th><th>Category</th><th>Limit</th><th>Spent</th><th>Left</th><th style="width:30%">Progress</th><th></th></tr>
-    ${B.cats.map(c => { const s = spent(c.id), l = num(c.limit) - s, p = num(c.limit) ? s / num(c.limit) * 100 : (s ? 100 : 0); return `<tr>
-      <td><input type="color" value="${c.color}" onchange="setCat('${c.id}','color',this.value)"></td>
-      <td><input value="${esc(c.name)}" onchange="setCat('${c.id}','name',this.value)"></td>
-      <td><input class="num" type="number" value="${c.limit}" onchange="setCat('${c.id}','limit',this.value)"></td>
-      <td>${money(s)}</td><td class="${l < 0 ? 'over' : ''}">${money(l)}</td>
-      <td>${bar(p, p > 100 ? 'var(--red)' : p > 80 ? 'var(--peach)' : c.color)}</td>
-      <td><button class="btn ghost" onclick="delCat('${c.id}')">✕</button></td></tr>`; }).join('')}
-    </table>
-    <div class="addrow"><button class="btn" onclick="addCat()">+ Add category</button><span class="muted">Total limits: ${money(limits)} · Unplanned money: <b class="${unplanned < 0 ? 'over' : ''}">${money(unplanned)}</b></span></div>
-  </div>
-
-  <div class="card"><h3>Log a spend</h3>
-    <div class="addrow" style="margin-top:0">
-      <input id="txDate" class="field" type="date" value="${defDate}">
-      <select id="txCat" class="field">${catSel}</select>
-      <input id="txAmt" class="field num" type="number" placeholder="Amount" onkeydown="if(event.key==='Enter')addTx()">
-      <input id="txNote" class="field" placeholder="Note (optional)" style="flex:1;min-width:150px" onkeydown="if(event.key==='Enter')addTx()">
-      <button class="btn primary" onclick="addTx()">+ Add</button>
-    </div>
-    <table style="margin-top:14px"><tr><th>Date</th><th>Category</th><th>Note</th><th>Amount</th><th></th></tr>
-    ${tx.map(t => { const c = B.cats.find(c => c.id === t.catId); return `<tr><td>${fmtDay(parse(t.date), {month:'short', day:'numeric'})}</td>
-      <td><span class="dot" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${c ? c.color : '#777'}"></span> ${esc(c ? c.name : '(deleted)')}</td>
-      <td class="muted">${esc(t.note)}</td><td><b>${money(num(t.amount))}</b></td>
-      <td><button class="btn ghost" onclick="delTx('${t.id}')">✕</button></td></tr>`; }).join('') || `<tr><td colspan="5" class="empty">No spends logged this month yet.</td></tr>`}
-    </table></div>`;
+  ${ed ? '' : `<div class="sec"><h3>Recent</h3>${tx.length > 6 ? `<button class="btn link" onclick="view.allTx=!view.allTx;render()">${view.allTx ? 'Show less' : 'Show all ' + tx.length}</button>` : ''}</div>
+  <div class="card list">${shownTx.map(t => { const c = B.cats.find(c => c.id === t.catId); return `<div class="row todo">
+      <span class="dot" style="background:${c ? c.color : '#777'}"></span>
+      <div class="grow"><b>${esc(t.note || (c ? c.name : 'Spend'))}</b><small>${esc(c ? c.name : '(deleted)')} · ${fmtDay(parse(t.date), { month: 'short', day: 'numeric' })}</small></div>
+      <b class="right">${money(num(t.amount))}</b><button class="btn ghost x" onclick="delTx('${t.id}')" aria-label="Delete">✕</button></div>`; }).join('') || '<div class="empty">No spends yet this month.</div>'}</div>`}`;
 }
-function monthShift(n) {
-  if (n === 0) view.month = todayKey().slice(0, 7);
-  else { const [y, m] = view.month.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); view.month = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; }
-  render();
-}
+function monthShift(n) { const [y, m] = view.month.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); view.month = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; render(); }
 const B = () => getMonth(view.month);
-function setCurrency(v) { S.budget.currency = v; update(); }
-function setMonth(f, v) { B()[f] = num(v); update(); }
-function setFixed(id, f, v) { const x = B().fixed.find(x => x.id === id); x[f] = f === 'amount' ? num(v) : v; update(); }
+function setMonth(f, v) { B()[f] = fromShow(v); update(); }
+function setFixed(id, f, v) { const x = B().fixed.find(x => x.id === id); x[f] = f === 'amount' ? fromShow(v) : v; update(); }
 function toggleFixed(id) { const x = B().fixed.find(x => x.id === id); x.paid = !x.paid; update(); }
 function addFixed() { B().fixed.push({ id: uid(), name: 'New bill', amount: 0, paid: false }); update(); }
 function delFixed(id) { B().fixed = B().fixed.filter(x => x.id !== id); update(); }
-function setCat(id, f, v) { const x = B().cats.find(x => x.id === id); x[f] = f === 'limit' ? num(v) : v; update(); }
+function setCat(id, f, v) { const x = B().cats.find(x => x.id === id); x[f] = f === 'limit' ? fromShow(v) : v; update(); }
 function addCat() { const b = B(); b.cats.push({ id: uid(), name: 'New category', limit: 0, color: PALETTE[b.cats.length % PALETTE.length] }); update(); }
 function delCat(id) { const b = B(), c = b.cats.find(x => x.id === id); if (confirm(`Delete "${c.name}" and its spends for this month?`)) { b.cats = b.cats.filter(x => x.id !== id); b.tx = b.tx.filter(t => t.catId !== id); update(); } }
 function addTx() {
-  const amt = num(document.getElementById('txAmt').value);
+  const amt = fromShow(document.getElementById('txAmt').value);
   if (!amt) { document.getElementById('txAmt').focus(); return; }
-  B().tx.push({ id: uid(), date: document.getElementById('txDate').value || todayKey(), catId: document.getElementById('txCat').value, amount: amt, note: document.getElementById('txNote').value.trim() });
-  const cat = document.getElementById('txCat').value;
+  const cat = document.getElementById('txCat').value, isNow = view.month === todayKey().slice(0, 7);
+  B().tx.push({ id: uid(), date: isNow ? todayKey() : view.month + '-01', catId: cat, amount: amt, note: document.getElementById('txNote').value.trim() });
   update();
-  document.getElementById('txCat').value = cat; document.getElementById('txAmt').focus();
+  document.getElementById('txCat').value = cat;
 }
 function delTx(id) { B().tx = B().tx.filter(t => t.id !== id); update(); }
 
 /* =====================================================================
-   PAGE 4 – GYM SCHEDULE (weekly plan + tracker + how-to videos)
+   PAGE – WORKOUT (weekly plan + tracker + how-to videos)
    ===================================================================== */
-const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const isRest = d => /rest/i.test(d.title);
 const ytId = url => (String(url || '').match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/) || [])[1];
 const gLog = (k, id) => (S.gym.log[k] && S.gym.log[k][id]) || {};
 const realEx = d => d.ex.filter(e => e.name || e.group);
-function gymWeekPct(monday) {
-  let tot = 0, done = 0;
-  S.gym.days.forEach((d, i) => { if (isRest(d)) return; const k = ymd(addDays(monday, i)); realEx(d).forEach(e => { tot++; if (gLog(k, e.id).done) done++; }); });
-  return tot ? Math.round(done / tot * 100) : 0;
-}
 function lastWeight(id, before) {
   const k = Object.keys(S.gym.log).filter(k => k < before && S.gym.log[k][id] && S.gym.log[k][id].w).sort().pop();
   return k ? S.gym.log[k][id].w : '';
 }
+function gymToday() {   // today's workout, for the Today page
+  const G = S.gym, k = todayKey(), i = (new Date().getDay() + 6) % 7, d = G.days[i];
+  if (k < G.start) return { state: 'before', start: parse(G.start), days: Math.round((parse(G.start) - parse(k)) / 864e5) };
+  if (isRest(d)) return { state: 'rest', title: d.title };
+  const ex = realEx(d);
+  return { state: 'train', title: d.title, total: ex.length, done: ex.filter(e => gLog(k, e.id).done).length };
+}
 function renderGym() {
-  const G = S.gym, start = parse(G.start), thisMon = mondayOf(new Date());
+  const G = S.gym, start = parse(G.start), thisMon = mondayOf(new Date()), ed = editing('gym');
   if (!view.gymWeek) view.gymWeek = thisMon < start ? start : thisMon;
   if (view.gymDay == null) view.gymDay = (new Date().getDay() + 6) % 7;
   const dates = [...Array(7)].map((_, i) => ymd(addDays(view.gymWeek, i)));
   const today = todayKey();
   const stats = G.days.map((d, i) => { const ex = realEx(d); const done = ex.filter(e => gLog(dates[i], e.id).done).length;
-    return { total: ex.length, done, pct: ex.length ? Math.round(done / ex.length * 100) : 0, rest: isRest(d) }; });
-  const train = stats.filter(s => !s.rest), wPct = gymWeekPct(view.gymWeek);
-  const workouts = train.filter(s => s.pct === 100).length;
+    return { total: ex.length, done, rest: isRest(d) }; });
   const daysToGo = Math.round((start - parse(today)) / 864e5);
-  // weekly history since the plan started (up to 12 weeks, ending at the viewed week)
-  const hist = []; for (let m = new Date(Math.max(start, addDays(view.gymWeek, -77))); m <= view.gymWeek; m = addDays(m, 7)) hist.push({ m, pct: gymWeekPct(m) });
+  const D = G.days[view.gymDay], dk = dates[view.gymDay], st = stats[view.gymDay];
+  const isThisWeek = ymd(view.gymWeek) === ymd(thisMon);
 
-  const D = G.days[view.gymDay], dk = dates[view.gymDay];
   const howTo = e => { const id = ytId(e.video);
-    if (id) return `<a href="${esc(e.video)}" target="_blank" title="Open video"><img class="thumb" src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="video"></a><button class="btn ghost" title="Change video link" onclick="setVideo('${e.id}')">✎</button>`;
+    if (id) return `<a href="${esc(e.video)}" target="_blank" title="Watch how to" aria-label="Watch how to"><img class="thumb" src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt=""></a>`;
     if (!e.name) return '';
-    return `<a class="btn yt" target="_blank" href="https://www.youtube.com/results?search_query=${encodeURIComponent('how to do ' + e.name + ' proper form')}">▶ How to</a><button class="btn ghost" title="Paste a specific YouTube link" onclick="setVideo('${e.id}')">🔗</button>`; };
-  const rows = D.ex.map(e => { const L = gLog(dk, e.id); return `<tr>
-      <td><button class="tick ${L.done ? 'on' : ''}" style="--c:var(--peach)" onclick="gymTick('${dk}','${e.id}')" title="Done on ${dk}"></button></td>
-      <td><input style="width:100px" value="${esc(e.group)}" placeholder="Group" onchange="setEx('${e.id}','group',this.value)"></td>
-      <td><input style="width:100%;min-width:180px;font-weight:600" value="${esc(e.name)}" placeholder="Exercise name…" onchange="setEx('${e.id}','name',this.value)"></td>
-      <td><input style="width:100px" value="${esc(e.sets)}" placeholder="Sets x reps" onchange="setEx('${e.id}','sets',this.value)"></td>
-      <td>${isRest(D) ? '' : `<input class="num" style="width:80px" value="${esc(L.w || '')}" placeholder="${esc(lastWeight(e.id, dk) || 'kg')}" title="Weight used (placeholder = last time)" onchange="gymWeight('${dk}','${e.id}',this.value)">`}</td>
-      <td style="white-space:nowrap">${howTo(e)}</td>
-      <td><button class="btn ghost" onclick="delEx('${e.id}')">✕</button></td></tr>`; }).join('');
+    return `<a class="iconbtn" target="_blank" title="How to (YouTube)" aria-label="How to on YouTube" href="https://www.youtube.com/results?search_query=${encodeURIComponent('how to do ' + e.name + ' proper form')}"><svg class="i" viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M8 5.5v13l11-6.5z"/></svg></a>`; };
+
+  const rows = D.ex.map(e => { const L = gLog(dk, e.id);
+    if (ed) return `<div class="editgrid">
+      <input class="field" value="${esc(e.group)}" placeholder="Muscle" onchange="setEx('${e.id}','group',this.value)">
+      <input class="field nm" value="${esc(e.name)}" placeholder="Exercise name" onchange="setEx('${e.id}','name',this.value)">
+      <input class="field" value="${esc(e.sets)}" placeholder="Sets x reps" onchange="setEx('${e.id}','sets',this.value)">
+      <button class="btn sm" onclick="setVideo('${e.id}')">${e.video ? 'Video ✓' : 'Video'}</button>
+      <button class="btn ghost" onclick="delEx('${e.id}')" aria-label="Delete">✕</button></div>`;
+    return `<div class="row">
+      <button class="chk ${L.done ? 'on' : ''}" onclick="gymTick('${dk}','${e.id}')" aria-label="Done"></button>
+      <div class="grow"><b class="wrap">${esc(e.name || e.group || 'Exercise')}</b><small>${[e.group, e.sets].filter(x => x && x !== '-').map(esc).join(' · ')}</small></div>
+      ${st.rest ? '' : `<input class="w" inputmode="decimal" value="${esc(L.w || '')}" placeholder="${esc(lastWeight(e.id, dk) || 'kg')}" title="Weight used (grey = last time)" onchange="gymWeight('${dk}','${e.id}',this.value)">`}
+      ${howTo(e)}</div>`; }).join('');
 
   return `
-  <div class="toprow">
-    <div><h1>Gym Schedule</h1><div class="sub">Push · Pull · Legs — show up, tick it off.</div></div>
-    <div class="pager"><button class="btn" onclick="gymWeekShift(-1)">←</button><button class="btn" onclick="gymWeekShift(0)">This week</button>
-      <b style="min-width:190px;text-align:center">${fmtDay(view.gymWeek, {month:'short', day:'numeric'})} – ${fmtDay(addDays(view.gymWeek, 6), {month:'short', day:'numeric', year:'numeric'})}</b><button class="btn" onclick="gymWeekShift(1)">→</button></div>
-  </div>
-  ${daysToGo > 0 ? `<div class="card banner">🚀 Your plan starts <b>${fmtDay(start, {weekday:'long', month:'long', day:'numeric'})}</b> — ${daysToGo} day${daysToGo > 1 ? 's' : ''} to go. Plan start date: <input type="date" class="field" value="${G.start}" onchange="setGymStart(this.value)"></div>` : ''}
-
-  <div class="weekstrip">
-    ${G.days.map((d, i) => `<button class="daycard ${i === view.gymDay ? 'sel' : ''} ${dates[i] === today ? 'now' : ''}" onclick="view.gymDay=${i};render()">
-      <div class="dn">${DAYS[i].slice(0,3)} <span class="muted">${addDays(view.gymWeek, i).getDate()}</span></div>
-      ${stats[i].rest ? `<div class="restic">😴</div>` : donut([{ value: stats[i].pct, color: stats[i].pct === 100 ? '#8fd6a5' : '#f6a97a' }, { value: 100 - stats[i].pct, color: 'transparent' }], 56, 7, stats[i].pct === 100 ? '✓' : stats[i].pct + '%')}
-      <div class="dt">${esc(d.title)}</div></button>`).join('')}
-  </div>
-
-  <div class="grid cards">
-    <div class="card"><h3>This week</h3><div class="stat">${ring(wPct, '#f6a97a')}<div><div class="big">${workouts}<span class="muted" style="font-size:16px"> / ${train.length}</span></div><div class="muted">workouts fully done</div></div></div></div>
-    <div class="card" style="grid-column:span 2"><h3>Weekly gym completion since you started</h3><div class="vbars" style="height:120px">
-      ${hist.map(w => `<div class="col"><span class="v">${w.pct}%</span><div class="b" style="height:${w.pct}%;background:linear-gradient(180deg,var(--yellow),var(--peach))"></div><small>${fmtDay(w.m, {month:'numeric', day:'numeric'})}</small></div>`).join('') || '<div class="empty">Starts next week.</div>'}
-    </div></div>
-  </div>
+  <div class="head"><div><div class="eyebrow">${isThisWeek ? 'This week' : fmtDay(view.gymWeek, { month: 'short', day: 'numeric' }) + ' – ' + fmtDay(addDays(view.gymWeek, 6), { month: 'short', day: 'numeric' })}</div><h1>Workout</h1></div>${pager('gymWeekShift', editBtn('gym'))}</div>
+  ${daysToGo > 0 || ed ? `<div class="muted" style="margin:-8px 0 16px">${daysToGo > 0 ? `Plan starts ${fmtDay(start, { weekday: 'long', month: 'short', day: 'numeric' })} · ${daysToGo} day${daysToGo > 1 ? 's' : ''} to go` : 'Plan start date'}
+    ${ed ? ` <input type="date" class="field" style="padding:6px 10px;margin-left:6px" value="${G.start}" onchange="setGymStart(this.value)">` : ''}</div>` : ''}
+  <div class="strip">${G.days.map((d, i) => { const s = stats[i];
+    const cls = s.rest ? 'rest' : s.total && s.done === s.total ? 'full' : s.done ? 'part' : '';
+    return `<button class="sday ${i === view.gymDay ? 'sel' : ''} ${dates[i] === today ? 'now' : ''}" onclick="view.gymDay=${i};render()" title="${esc(d.title)}">
+      <span class="l">${DAYS[i].slice(0, 3).toUpperCase()}</span><span class="n">${addDays(view.gymWeek, i).getDate()}</span><span class="s ${cls}"></span></button>`; }).join('')}</div>
 
   <div class="card">
-    <div class="toprow" style="margin-bottom:8px">
-      <div style="flex:1;min-width:240px"><span class="muted" style="font-size:12px;letter-spacing:2px">${DAYS[view.gymDay].toUpperCase()} · ${fmtDay(parse(dk), {month:'short', day:'numeric'})}</span><br>
-        <input class="daytitle" value="${esc(D.title)}" onchange="setGymDay('title',this.value)"></div>
-      <button class="btn" onclick="openChat('Find a good, short YouTube how-to video for each exercise on ${DAYS[view.gymDay]} and save the links to my gym plan.')">🤖 Find videos with AI</button>
-    </div>
-    <div class="scroll"><table>
-      <tr><th>Done</th><th>Group</th><th>Exercise</th><th>Sets x Reps</th><th>${isRest(D) ? '' : 'Weight'}</th><th>How to</th><th></th></tr>
-      ${rows || '<tr><td colspan="7" class="empty">No exercises — add one below.</td></tr>'}
-    </table></div>
-    <div class="addrow"><button class="btn primary" onclick="addEx()">+ Add exercise</button>
-      <input class="field" style="flex:1;min-width:200px" value="${esc(D.note)}" placeholder="Note for this day…" onchange="setGymDay('note',this.value)"></div>
-  </div>`;
+    <div class="eyebrow">${DAYS[view.gymDay]} · ${fmtDay(parse(dk), { month: 'short', day: 'numeric' })}</div>
+    ${ed ? `<input class="field" style="width:100%;font-size:20px;font-weight:700;margin-top:6px" value="${esc(D.title)}" onchange="setGymDay('title',this.value)">`
+      : `<h2>${esc(D.title)}</h2>`}
+    ${st.rest || ed ? '' : `<div style="display:flex;justify-content:space-between;margin:12px 0 8px" class="muted"><span>${st.done} of ${st.total} done</span><span>${st.total ? Math.round(st.done / st.total * 100) : 0}%</span></div>${bar(st.total ? st.done / st.total * 100 : 0)}`}
+    ${D.note && !ed ? `<div class="muted" style="margin-top:12px;font-size:14px">${esc(D.note)}</div>` : ''}
+    ${ed ? `<input class="field" style="width:100%;margin-top:8px" value="${esc(D.note)}" placeholder="Note for this day" onchange="setGymDay('note',this.value)">` : ''}
+  </div>
+  <div class="card list">${rows || '<div class="empty">No exercises.</div>'}</div>
+  ${ed ? `<button class="btn primary" onclick="addEx()">+ Add exercise</button>` : ''}`;
 }
-function gymWeekShift(n) { view.gymWeek = n === 0 ? mondayOf(new Date()) : addDays(view.gymWeek, 7 * n); render(); }
+function gymWeekShift(n) { view.gymWeek = addDays(view.gymWeek, 7 * n); render(); }
 function setGymStart(v) { if (v) { S.gym.start = ymd(mondayOf(parse(v))); view.gymWeek = null; update(); } }
 const gDay = () => S.gym.days[view.gymDay];
 const findEx = id => { for (const d of S.gym.days) { const e = d.ex.find(x => x.id === id); if (e) return [d, e]; } return []; };
@@ -754,73 +738,73 @@ function setGymDay(f, v) { gDay()[f] = v; update(); }
 function setVideo(id) { const e = findEx(id)[1]; const v = prompt('Paste a YouTube link for "' + (e.name || 'this exercise') + '" (leave empty to remove):', e.video || ''); if (v !== null) { e.video = v.trim(); update(); } }
 
 /* =====================================================================
-   PAGE 5 – SETTINGS: account & sync, notifications, reminders, backup
+   PAGE – SETTINGS: account & sync, notifications, reminders, backup
    ===================================================================== */
 let rem = { list: null, loading: false, msg: '' };
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
 const standalone = () => window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && location.protocol === 'https:';
-const REM_KINDS = { daily: '☀️ Check-in: tasks + habits', daily_gym: '💪 Check-in: tasks + habits + workout', gym: '🏋️ Gym day (skips rest days)', todos: "✅ To-dos left today", habits: '📅 Habits not ticked', custom: '⏰ Custom message' };
+const REM_KINDS = { daily: 'Tasks + habits', daily_gym: 'Tasks + habits + workout', gym: 'Workout only', todos: 'Tasks only', habits: 'Habits only', custom: 'Custom message' };
 const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 function renderSettings() {
   if (sbUser && rem.list === null && !rem.loading) loadReminders();
   if (sbUser && pushSupported() && !localStorage.getItem(KEY + '.vapid')) fetchVapid();
-  const st = { off: 'Not syncing', syncing: '⏳ Syncing…', synced: '✓ Synced', error: '⚠️ ' + sync.err }[sync.state] || '';
+  const st = { off: 'Not syncing', syncing: 'Syncing…', synced: '<span class="ok">Synced</span>', error: '<span class="over">' + esc(sync.err) + '</span>' }[sync.state] || '';
   let account;
-  if (!cloudConfigured()) account = `<div class="muted">Cloud sync isn't connected yet. Follow <b>SETUP-PHONE.md</b> (steps 1–3), then fill in <code>config.js</code>.</div>`;
+  if (!cloudConfigured()) account = `<div class="muted">Cloud sync isn't connected yet. Follow <b>SETUP-PHONE.md</b>, then fill in <code>config.js</code>.</div>`;
   else if (!sb) account = `<div class="muted">${sync.state === 'error' ? esc(sync.err) : 'Connecting…'}</div>`;
   else if (!sbUser) account = `
-    <div class="muted" style="margin-bottom:10px">Sign in to sync between your phone and laptop. First time? Type an email and a new password, then press <b>Create account</b>.</div>
+    <div class="muted" style="margin-bottom:12px">Sign in to sync your phone and laptop. New here? Enter an email and a new password, then tap <b>Create account</b>.</div>
     <div class="addrow" style="margin-top:0"><input id="authEmail" class="field" type="email" placeholder="Email" autocomplete="email" style="flex:1;min-width:200px">
       <input id="authPass" class="field" type="password" placeholder="Password" autocomplete="current-password" style="flex:1;min-width:160px"></div>
     <div class="addrow"><button class="btn primary" onclick="authDo('in')">Sign in</button><button class="btn" onclick="authDo('up')">Create account</button>
       <span id="authMsg" class="muted"></span></div>`;
-  else account = `<div class="stat" style="gap:12px;flex-wrap:wrap"><div style="flex:1">Signed in as <b>${esc(sbUser.email)}</b><br><span class="muted">${esc(st)}</span></div>
-      <button class="btn" onclick="sync.dirty=false;pullCloud().then(render)">↻ Sync now</button><button class="btn" onclick="sb.auth.signOut()">Sign out</button></div>`;
+  else account = `<div class="row" style="border:none;padding:0;flex-wrap:wrap"><div class="grow"><b>${esc(sbUser.email)}</b><small>${st}</small></div>
+      <button class="btn sm" onclick="sync.dirty=false;pullCloud().then(render)">Sync now</button><button class="btn sm" onclick="sb.auth.signOut()">Sign out</button></div>`;
 
   let notif;
   if (!sbUser) notif = `<div class="muted">Sign in first.</div>`;
-  else if (isIOS && !standalone()) notif = `<div class="muted">On iPhone, notifications only work from the Home Screen app: in Safari tap <b>Share → Add to Home Screen</b>, then open the app from your Home Screen and come back here.</div>`;
-  else if (!pushSupported()) notif = `<div class="muted">Notifications need the online version of the app (https). They don't work when opening the file directly.</div>`;
+  else if (isIOS && !standalone()) notif = `<div class="muted">On iPhone, notifications only work from the Home Screen app: in Safari tap <b>Share → Add to Home Screen</b>, then open the app from your Home Screen.</div>`;
+  else if (!pushSupported()) notif = `<div class="muted">Notifications need the online version of the app.</div>`;
   else {
     const perm = Notification.permission;
     notif = `<div class="addrow" style="margin-top:0">
-      ${perm === 'granted' ? '<span class="pill good" style="margin:0">On for this device</span>' : perm === 'denied' ? '<span class="pill bad" style="margin:0">Blocked: allow notifications for this app in iPhone Settings → Notifications</span>' : ''}
-      ${perm !== 'denied' ? `<button class="btn primary" onclick="enablePush()">${perm === 'granted' ? '↻ Re-connect this device' : '🔔 Turn on notifications'}</button>` : ''}
-      ${perm === 'granted' ? '<button class="btn" onclick="testPush()">Send test notification</button>' : ''}
+      ${perm === 'granted' ? '<span class="pill good">On for this device</span>' : perm === 'denied' ? '<span class="pill bad">Blocked: allow notifications for this app in iPhone Settings → Notifications</span>' : ''}
+      ${perm !== 'denied' ? `<button class="btn ${perm === 'granted' ? 'sm' : 'primary'}" onclick="enablePush()">${perm === 'granted' ? 'Re-connect' : 'Turn on notifications'}</button>` : ''}
+      ${perm === 'granted' ? '<button class="btn sm" onclick="testPush()">Send test</button>' : ''}
       <span id="pushMsg" class="muted"></span></div>`;
   }
 
   let reminders = '<div class="muted">Sign in first.</div>';
   if (sbUser) {
     if (rem.list === null) reminders = '<div class="muted">Loading…</div>';
-    else reminders = (rem.list.length ? `<div class="scroll"><table>
-      <tr><th>On</th><th>Time</th><th>What</th><th>Days</th><th></th></tr>
-      ${rem.list.map(r => `<tr>
-        <td><button class="tick ${r.enabled ? 'on' : ''}" style="--c:var(--green)" onclick="updRem('${r.id}',{enabled:${!r.enabled}})"></button></td>
-        <td><input type="time" class="field" value="${esc(r.time)}" onchange="updRem('${r.id}',{time:this.value})"></td>
-        <td><select class="field" onchange="updRem('${r.id}',{kind:this.value})">${Object.entries(REM_KINDS).map(([k, l]) => `<option value="${k}" ${r.kind === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
-          ${r.kind === 'custom' || r.kind === 'gym' ? `<br><input class="field" style="margin-top:4px;width:100%" value="${esc(r.message)}" placeholder="${r.kind === 'gym' ? 'Optional custom text' : 'Message, e.g. Send 5 job applications'}" onchange="updRem('${r.id}',{message:this.value})">` : ''}</td>
-        <td style="white-space:nowrap">${DAY_LETTERS.map((l, i) => `<button class="daybtn ${r.days.includes(i) ? 'on' : ''}" onclick="toggleRemDay('${r.id}',${i})">${l}</button>`).join('')}</td>
-        <td><button class="btn ghost" onclick="delRem('${r.id}')">✕</button></td></tr>`).join('')}
-    </table></div>` : '<div class="empty">No reminders yet. Add some below.</div>') + `
-    <div class="addrow"><span class="muted">Add:</span>
-      ${rem.list.length ? '' : `<button class="btn primary" onclick="addDailyThree()">⭐ Morning + Lunch + Night</button>`}
-      <button class="btn" onclick="addRem('daily','08:00',[0,1,2,3,4,5,6])">🌅 Morning 8:00 (tasks + habits)</button>
-      <button class="btn" onclick="addRem('daily_gym','13:00',[0,1,2,3,4,5,6])">🍱 Lunch 13:00 (+ workout)</button>
-      <button class="btn" onclick="addRem('daily_gym','21:00',[0,1,2,3,4,5,6])">🌙 Night 21:00 (+ workout)</button>
-      <button class="btn" onclick="addRem('custom','10:00',[0,1,2,3,4],'Send job applications')">⏰ Custom</button></div>
-    <div class="muted" style="font-size:12px;margin-top:8px">Reminders are checked every 5 minutes, so they can arrive up to 5 minutes late. Time zone: ${esc(Intl.DateTimeFormat().resolvedOptions().timeZone)}. ${esc(rem.msg)}</div>`;
+    else reminders = (rem.list.length ? rem.list.map(r => `<div class="remrow">
+        <button class="chk ${r.enabled ? 'on' : ''}" onclick="updRem('${r.id}',{enabled:${!r.enabled}})" aria-label="On"></button>
+        <input type="time" class="field" style="padding:8px 10px" value="${esc(String(r.time).slice(0, 5))}" onchange="updRem('${r.id}',{time:this.value})">
+        <select class="field" style="padding:8px 10px;flex:1;min-width:150px" onchange="updRem('${r.id}',{kind:this.value})">${Object.entries(REM_KINDS).map(([k, l]) => `<option value="${k}" ${r.kind === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        <span style="white-space:nowrap">${DAY_LETTERS.map((l, i) => `<button class="daybtn ${r.days.includes(i) ? 'on' : ''}" onclick="toggleRemDay('${r.id}',${i})">${l}</button>`).join('')}</span>
+        <button class="btn ghost" onclick="delRem('${r.id}')" aria-label="Delete">✕</button>
+        ${r.kind === 'custom' ? `<input class="field" style="width:100%" value="${esc(r.message)}" placeholder="Message, e.g. Drink water" onchange="updRem('${r.id}',{message:this.value})">` : ''}</div>`).join('')
+      : '<div class="empty">No reminders yet.</div>') + `
+    <div class="addrow">
+      ${rem.list.length ? '' : `<button class="btn primary" onclick="addDailyThree()">Add morning, lunch & night</button>`}
+      <button class="btn sm" onclick="addRem('custom','10:00',[0,1,2,3,4,5,6],'Drink water')">+ Custom reminder</button></div>
+    <div class="muted" style="font-size:13px;margin-top:10px">Checked every 5 minutes · ${esc(Intl.DateTimeFormat().resolvedOptions().timeZone)} ${esc(rem.msg)}</div>`;
   }
 
   return `
-  <div class="toprow"><div><h1>Settings</h1><div class="sub">Sync, reminders and backups.</div></div></div>
-  <div class="card" style="margin-bottom:16px"><h3>☁️ Account & sync</h3>${account}</div>
-  <div class="card" style="margin-bottom:16px"><h3>🔔 Notifications on this device</h3>${notif}</div>
-  <div class="card" style="margin-bottom:16px"><h3>⏰ Reminders</h3>${reminders}</div>
-  <div class="card" style="margin-bottom:16px"><h3>✨ AI assistant</h3><div class="addrow" style="margin-top:0"><button class="btn" onclick="chatSettings(true);openChat()">API key & model</button><span class="muted">The key is stored per device, so enter it once on each device.</span></div></div>
-  <div class="card"><h3>💾 Backup</h3><div class="addrow" style="margin-top:0"><button class="btn" onclick="exportData()">⬇️ Download backup</button><button class="btn" onclick="document.getElementById('importFile').click()">⬆️ Restore backup</button></div></div>`;
+  <div class="head"><div><div class="eyebrow">App</div><h1>Settings</h1></div></div>
+  <div class="sec" style="margin-top:0"><h3>Account</h3></div><div class="card">${account}</div>
+  <div class="sec"><h3>Notifications</h3></div><div class="card">${notif}</div>
+  <div class="sec"><h3>Reminders</h3></div><div class="card">${reminders}</div>
+  <div class="sec"><h3>More</h3></div>
+  <div class="card list">
+    <button class="row" onclick="chatSettings(true);openChat()"><div class="grow"><b>AI assistant</b><small>API key and model, set once per device</small></div><span class="muted">›</span></button>
+    <button class="row" onclick="exportData()"><div class="grow"><b>Download backup</b><small>Save all your data as a file</small></div><span class="muted">›</span></button>
+    <button class="row" onclick="document.getElementById('importFile').click()"><div class="grow"><b>Restore backup</b><small>Load data from a backup file</small></div><span class="muted">›</span></button>
+    <button class="row hide-phone" onclick="openWidget()"><div class="grow"><b>Mini to-do window</b><small>A small window for your desktop</small></div><span class="muted">›</span></button>
+  </div>`;
 }
 
 async function authDo(kind) {
@@ -866,6 +850,9 @@ async function loadReminders() {
   rem.loading = true;
   const { data, error } = await sb.from('reminders').select('*').order('time');
   rem.loading = false; rem.list = data || []; rem.msg = error ? '⚠️ ' + error.message : '';
+  // you moved (e.g. India → Australia): move every reminder to this device's time zone
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone, moved = rem.list.filter(r => r.tz !== tz);
+  if (moved.length) { moved.forEach(r => r.tz = tz); await sb.from('reminders').update({ tz }).in('id', moved.map(r => r.id)); }
   if ((location.hash || '').startsWith('#settings')) render();
 }
 async function addRem(kind, time, days, message = '') {
@@ -892,39 +879,231 @@ function toggleRemDay(id, i) { const r = rem.list.find(x => x.id === id); const 
 async function delRem(id) { rem.list = rem.list.filter(x => x.id !== id); render(); await sb.from('reminders').delete().eq('id', id); }
 
 /* =====================================================================
-   PAGE 3 – TODAY'S TO-DO (also used by the small widget window)
+   PAGE – TIMETABLE (Teams-style week / day calendar)
+   Every event is saved as an exact moment in time, so the page always shows it
+   in the time zone your device is in right now (India today, Australia later).
+   Repeating events keep their wall-clock time in the zone they were made in.
    ===================================================================== */
-function renderToday(widget) {
-  const k = view.day, list = S.todos[k] || [];
-  const d = parse(k), done = list.filter(t => t.done).length;
-  const pct = list.length ? Math.round(done / list.length * 100) : 0;
-  const isToday = k === todayKey();
-  const items = list.map(t => `<li class="todo ${t.done ? 'done' : ''}">
-      <button class="tick ${t.done ? 'on' : ''}" style="--c:var(--pink)" onclick="toggleTodo('${t.id}')"></button>
-      <input class="t" value="${esc(t.text)}" onchange="setTodo('${t.id}',this.value)">
-      <button class="btn ghost" onclick="delTodo('${t.id}')">✕</button></li>`).join('');
+const TT_START = 6, TT_END = 24, HOUR_PX = 56;
+const EV_COLORS = ['#0a84ff', '#30d158', '#ff9f0a', '#bf5af2', '#ff375f', '#64d2ff'];
+const REPEATS = { none: "Doesn't repeat", daily: 'Every day', weekdays: 'Every weekday (Mon–Fri)', weekly: 'Every week' };
+const deviceTZ = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+const hm = d => d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+const tzName = () => { try { return new Intl.DateTimeFormat('en-US', { timeZoneName: 'long' }).formatToParts(new Date()).find(p => p.type === 'timeZoneName').value; } catch (e) { return deviceTZ(); } };
+
+// --- time-zone maths (wall-clock time in a zone <-> exact moment) ---
+function tzParts(tz, d) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
+    .formatToParts(d).map(x => [x.type, x.value]));
+  return { y: +p.year, m: +p.month - 1, d: +p.day, h: +p.hour % 24, min: +p.minute, s: +p.second };
+}
+const tzOffset = (tz, d) => { const p = tzParts(tz, d); return Date.UTC(p.y, p.m, p.d, p.h, p.min, p.s) - Math.floor(d.getTime() / 1000) * 1000; };
+function wallToDate(tz, y, m, d, h, min) {
+  let t = Date.UTC(y, m, d, h, min); const o1 = tzOffset(tz, new Date(t)); t -= o1;
+  const o2 = tzOffset(tz, new Date(t)); if (o2 !== o1) t += o1 - o2;
+  return new Date(t);
+}
+
+// all occurrences of all events between two moments
+function occurrences(from, to) {
+  const out = [];
+  for (const e of S.events) {
+    const s = new Date(e.start), dur = new Date(e.end) - s;
+    if (!e.repeat || e.repeat === 'none') { if (s < to && s.getTime() + dur > from) out.push({ e, s, en: new Date(s.getTime() + dur), key: null }); continue; }
+    const tz = e.tz || deviceTZ(), w = tzParts(tz, s);
+    const n0 = Math.max(0, Math.floor((from - s) / 864e5) - 2), n1 = Math.ceil((to - s) / 864e5) + 2;
+    for (let n = n0; n <= n1; n++) {
+      const day = new Date(Date.UTC(w.y, w.m, w.d + n)), dow = (day.getUTCDay() + 6) % 7, sdow = (new Date(Date.UTC(w.y, w.m, w.d)).getUTCDay() + 6) % 7;
+      if (e.repeat === 'weekly' && dow !== sdow) continue;
+      if (e.repeat === 'weekdays' && dow > 4) continue;
+      const key = day.toISOString().slice(0, 10);
+      if ((e.skip || []).includes(key) || (e.until && key > e.until)) continue;
+      const os = wallToDate(tz, day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), w.h, w.min);
+      if (os < to && os.getTime() + dur > from) out.push({ e, s: os, en: new Date(os.getTime() + dur), key });
+    }
+  }
+  return out.sort((a, b) => a.s - b.s);
+}
+function dayOccurrences(d) { const a = new Date(d.getFullYear(), d.getMonth(), d.getDate()); return occurrences(a, addDays(a, 1)); }
+
+function renderTimetable() {
+  const tt = view.tt, phone = innerWidth < 700;
+  if (!tt.mode) tt.mode = phone ? 'day' : 'week';
+  const base = parse(tt.date);
+  const days = tt.mode === 'week' ? [...Array(7)].map((_, i) => addDays(mondayOf(base), i)) : [base];
+  const from = days[0], to = addDays(days[days.length - 1], 1);
+  const occ = occurrences(from, to), today = todayKey(), now = new Date();
+  const cols = `56px repeat(${days.length}, minmax(0,1fr))`;
+  const title = tt.mode === 'week'
+    ? `${fmtDay(days[0], { month: 'short', day: 'numeric' })} – ${fmtDay(days[6], { month: 'short', day: 'numeric' })}`
+    : fmtDay(base, { weekday: 'long', month: 'short', day: 'numeric' });
+
+  const colHTML = days.map(d => {
+    const k = ymd(d), list = occ.filter(o => ymd(o.s) === k || (ymd(o.s) < k && o.en > d));
+    // side-by-side lanes for overlapping events
+    let lanes = [], cl = [], clEnd = 0;
+    list.forEach(o => {
+      if (cl.length && o.s >= clEnd) { cl.forEach(x => x.n = lanes.length); cl = []; lanes = []; }   // new group of overlapping events
+      let i = lanes.findIndex(end => end <= o.s); if (i < 0) { i = lanes.length; lanes.push(0); }
+      lanes[i] = o.en; o.lane = i; cl.push(o); clEnd = Math.max(clEnd, o.en);
+    });
+    cl.forEach(x => x.n = lanes.length);
+    const blocks = list.map(o => {
+      const st = new Date(Math.max(o.s, d)), en = new Date(Math.min(o.en, addDays(d, 1)));
+      const top = Math.max(0, (st.getHours() + st.getMinutes() / 60 - TT_START) * HOUR_PX), h = Math.max(22, (en - st) / 36e5 * HOUR_PX - 2);
+      const c = o.e.color || EV_COLORS[0];
+      return `<div class="ev" style="top:${top}px;height:${h}px;left:calc(${o.lane / o.n * 100}% + 2px);width:calc(${100 / o.n}% - 4px);--c:${c}" onclick="event.stopPropagation();openEvent('${o.e.id}','${o.key || ''}')">
+        <b>${esc(o.e.title || 'Untitled')}</b><span>${hm(o.s)} – ${hm(o.en)}</span>${o.e.notes && h > 60 ? `<span class="nt">${esc(o.e.notes)}</span>` : ''}</div>`;
+    }).join('');
+    const nowLine = k === today && now.getHours() >= TT_START ? `<div class="nowline" style="top:${(now.getHours() + now.getMinutes() / 60 - TT_START) * HOUR_PX}px"></div>` : '';
+    return `<div class="ttcol ${k === today ? 'today' : ''}" onclick="slotClick(event,'${k}')">${blocks}${nowLine}</div>`;
+  }).join('');
 
   return `
-  <div class="toprow">
-    <div><h1>${isToday ? "Today's To-Do" : fmtDay(d, {weekday:'long'})}</h1><div class="sub">${fmtDay(d, {weekday:'long', month:'long', day:'numeric'})}</div></div>
-    <div class="pager"><button class="btn" onclick="dayShift(-1)">←</button>${isToday ? '' : `<button class="btn" onclick="dayShift(0)">Today</button>`}<button class="btn" onclick="dayShift(1)">→</button></div>
+  <div class="head"><div><div class="eyebrow">${esc(tzName())}</div><h1>Timetable</h1></div>
+    <div class="tools"><button class="iconbtn" onclick="ttShift(-1)" aria-label="Previous">‹</button><button class="btn sm" onclick="ttShift(0)">Today</button><button class="iconbtn" onclick="ttShift(1)" aria-label="Next">›</button></div></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-6px 0 14px;flex-wrap:wrap">
+    <b style="font-size:17px">${title}</b>
+    <div style="display:flex;gap:8px;align-items:center"><div class="seg"><button class="${tt.mode === 'day' ? 'on' : ''}" onclick="view.tt.mode='day';render()">Day</button><button class="${tt.mode === 'week' ? 'on' : ''}" onclick="view.tt.mode='week';render()">Week</button></div>
+      <button class="btn primary sm" onclick="openEvent(null,'','${tt.mode === 'day' ? tt.date : today}',${Math.min(22, Math.max(TT_START, now.getHours() + 1)) * 60})">+ New</button></div></div>
+  <div class="tt">
+    <div class="tthead" style="grid-template-columns:${cols}"><div></div>${days.map(d => `<button class="ttday ${ymd(d) === today ? 'today' : ''}" onclick="view.tt.date='${ymd(d)}';view.tt.mode='day';render()">
+      <span>${fmtDay(d, { weekday: 'short' })}</span><b>${d.getDate()}</b></button>`).join('')}</div>
+    <div class="ttbody" id="ttbody"><div class="ttgrid" style="grid-template-columns:${cols};height:${(TT_END - TT_START) * HOUR_PX}px">
+      <div class="ttgutter">${[...Array(TT_END - TT_START)].map((_, i) => `<span style="top:${i * HOUR_PX}px">${i ? hm(new Date(2000, 0, 1, TT_START + i)).replace(':00', '') : ''}</span>`).join('')}</div>
+      ${colHTML}</div></div>
   </div>
-  <div class="grid ${widget ? '' : 'two'}" style="${widget ? '' : 'grid-template-columns:2fr 1fr'}">
-    <div class="card">
-      <div class="newtodo"><input id="newTodo" class="field" placeholder="Add a task and press Enter…" onkeydown="if(event.key==='Enter')addTodo()"><button class="btn primary" onclick="addTodo()">Add</button></div>
-      <ul class="todos">${items || '<li class="empty">Nothing here yet. What matters today?</li>'}</ul>
-      ${widget ? `<div class="muted" style="margin-top:10px;font-size:13px">${done}/${list.length} done · ${pct}%</div>${bar(pct, 'var(--pink)')}` : ''}
+  <div class="muted" style="font-size:13px;margin-top:10px">Tap an empty time to add. Times follow your phone's time zone automatically.</div>`;
+}
+function ttAfterRender() {   // scroll the grid to a sensible hour (or back to where you were)
+  const b = document.getElementById('ttbody'); if (!b) return;
+  b.scrollTop = view.tt.scroll != null ? view.tt.scroll : Math.max(0, (Math.max(7, new Date().getHours() - 1) - TT_START) * HOUR_PX);
+  b.onscroll = () => { view.tt.scroll = b.scrollTop; };
+}
+function ttShift(n) {
+  if (n === 0) view.tt.date = todayKey();
+  else view.tt.date = ymd(addDays(parse(view.tt.date), n * (view.tt.mode === 'week' ? 7 : 1)));
+  render();
+}
+function slotClick(ev, k) {
+  const y = ev.clientY - ev.currentTarget.getBoundingClientRect().top;
+  const mins = Math.max(TT_START * 60, Math.min(TT_END * 60 - 30, TT_START * 60 + Math.floor(y / HOUR_PX * 2) * 30));
+  openEvent(null, '', k, mins);
+}
+
+// ---- the add / edit sheet ----
+let sheetState = null;
+function openEvent(id, occKey, dateKey, mins) {
+  let e;
+  if (id) e = S.events.find(x => x.id === id);
+  else { const s = parse(dateKey); s.setMinutes(mins); e = { id: null, title: '', start: s.toISOString(), end: new Date(s.getTime() + 36e5).toISOString(), notes: '', repeat: 'none', color: EV_COLORS[0] }; }
+  if (!e) return;
+  sheetState = { id: e.id, occKey, color: e.color || EV_COLORS[0] };
+  const s = new Date(e.start), en = new Date(e.end), t = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const rep = e.repeat && e.repeat !== 'none';
+  document.getElementById('sheet').innerHTML = `<div class="sheet-bg" onclick="if(event.target===this)closeSheet()"><div class="sheet" role="dialog" aria-label="Event">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><b style="font-size:18px">${id ? 'Edit event' : 'New event'}</b><button class="iconbtn" onclick="closeSheet()" aria-label="Close">✕</button></div>
+    <input id="evTitle" class="field" style="width:100%;font-size:18px;font-weight:600" placeholder="Add a title" value="${esc(e.title)}" onkeydown="if(event.key==='Enter')saveEvent()">
+    <div class="evgrid">
+      <label>Date<input id="evDate" class="field" type="date" value="${ymd(s)}"></label>
+      <label>Start<input id="evStart" class="field" type="time" value="${t(s)}" onchange="keepLength()"></label>
+      <label>End<input id="evEnd" class="field" type="time" value="${t(en)}"></label>
     </div>
-    <div class="card hide-in-widget" style="text-align:center"><h3>Progress</h3>${ring(pct, '#f28bb3', 160)}
-      <div class="muted" style="margin:10px 0">${done} of ${list.length} done</div>
-      <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px">
-        <button class="btn" onclick="carryOver()">↪ Bring over unfinished from before</button>
-        <button class="btn" onclick="clearDone()">🧹 Clear finished tasks</button>
-      </div></div>
-  </div>`;
+    <label class="evlbl">Repeat<select id="evRepeat" class="field" style="width:100%">${Object.entries(REPEATS).map(([k, l]) => `<option value="${k}" ${(e.repeat || 'none') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    <label class="evlbl">Notes<textarea id="evNotes" class="field" style="width:100%;min-height:70px;resize:vertical" placeholder="Room, link, what to bring…">${esc(e.notes || '')}</textarea></label>
+    <div class="evcolors">${EV_COLORS.map(c => `<button class="evc ${c === sheetState.color ? 'on' : ''}" style="background:${c}" onclick="sheetState.color='${c}';document.querySelectorAll('.evc').forEach(b=>b.classList.toggle('on',b.style.background===this.style.background))" aria-label="Colour"></button>`).join('')}</div>
+    <div class="addrow" style="margin-top:18px">
+      <button class="btn primary" onclick="saveEvent()">Save</button>
+      ${id ? (rep && occKey ? `<button class="btn" onclick="deleteEvent('one')">Delete this one</button><button class="btn" onclick="deleteEvent('all')">Delete all</button>` : `<button class="btn" onclick="deleteEvent('all')">Delete</button>`) : ''}
+    </div></div></div>`;
+  document.getElementById('sheet').dataset.len = (en - s) / 6e4;
+  setTimeout(() => { const i = document.getElementById('evTitle'); if (i && !id) i.focus(); }, 50);
+}
+function keepLength() {   // moving the start time keeps the event's length
+  const len = +document.getElementById('sheet').dataset.len || 60, [h, m] = document.getElementById('evStart').value.split(':').map(Number);
+  const end = h * 60 + m + len; document.getElementById('evEnd').value = `${pad(Math.min(23, Math.floor(end / 60)))}:${pad(end >= 24 * 60 ? 59 : end % 60)}`;
+}
+function closeSheet() { document.getElementById('sheet').innerHTML = ''; sheetState = null; }
+function saveEvent() {
+  const v = id => document.getElementById(id).value;
+  const date = v('evDate'), st = v('evStart'), en = v('evEnd');
+  if (!date || !st || !en) return;
+  const s = new Date(`${date}T${st}`); let e2 = new Date(`${date}T${en}`);
+  if (e2 <= s) e2 = new Date(s.getTime() + 36e5);
+  const data = { title: v('evTitle').trim() || 'Untitled', start: s.toISOString(), end: e2.toISOString(), notes: v('evNotes').trim(), repeat: v('evRepeat'), color: sheetState.color, tz: deviceTZ() };
+  if (sheetState.id) Object.assign(S.events.find(x => x.id === sheetState.id), data);
+  else S.events.push({ id: uid(), skip: [], ...data });
+  closeSheet(); update();
+}
+function deleteEvent(which) {
+  const e = S.events.find(x => x.id === sheetState.id);
+  if (which === 'one') { e.skip = [...(e.skip || []), sheetState.occKey]; }
+  else S.events = S.events.filter(x => x !== e);
+  closeSheet(); update();
+}
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && sheetState) closeSheet(); });
+
+/* =====================================================================
+   PAGE – TODAY (home: progress, habits, tasks, workout). Also the small widget window.
+   ===================================================================== */
+function renderToday(widget) {
+  const k = todayKey(); view.day = k;
+  const list = S.todos[k] || [], tDone = list.filter(t => t.done).length;
+  const H = S.habits, hDone = H.filter(h => isOn(k, h.id)).length;
+  const { per } = weekStats(mondayOf(new Date()));
+  const w = gymToday(), train = w.state === 'train' && w.total > 0, wDone = train && w.done === w.total;
+  const total = list.length + H.length + (train ? 1 : 0), done = tDone + hDone + (wDone ? 1 : 0);
+  const pct = total ? Math.round(done / total * 100) : 0, left = total - done;
+  const hour = new Date().getHours();
+  const hello = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const older = Object.keys(S.todos).filter(x => x < k && S.todos[x].some(t => !t.done));
+  const olderCount = older.reduce((a, x) => a + S.todos[x].filter(t => !t.done).length, 0);
+
+  const tasks = `
+    <div class="newtodo"><input id="newTodo" class="field" placeholder="Add a task" enterkeyhint="done" onkeydown="if(event.key==='Enter')addTodo()"><button class="iconbtn" style="background:#fff;color:#000;width:46px;height:46px;font-size:24px" onclick="addTodo()" aria-label="Add task">+</button></div>
+    ${list.map(t => `<div class="row todo ${t.done ? 'done' : ''}">
+      <button class="chk ${t.done ? 'on' : ''}" onclick="toggleTodo('${t.id}')" aria-label="Done"></button>
+      <input class="t" value="${esc(t.text)}" onchange="setTodo('${t.id}',this.value)">
+      <button class="btn ghost x" onclick="delTodo('${t.id}')" aria-label="Delete">✕</button></div>`).join('') || '<div class="empty">No tasks yet. What matters today?</div>'}`;
+  if (widget) return `<div class="head"><div><div class="eyebrow">${fmtDay(new Date(), { weekday: 'long', month: 'short', day: 'numeric' })}</div><h2>${list.length - tDone} tasks left</h2></div></div><div class="card">${tasks}</div>`;
+
+  return `
+  <div class="head"><div><div class="eyebrow">${fmtDay(new Date(), { weekday: 'long', month: 'long', day: 'numeric' })}</div><h1>${hello}</h1></div></div>
+
+  <div class="card hero">
+    ${ring(pct, '#30d158', 112, 11)}
+    <div class="grow">
+      <div class="big">${total ? (left ? left : 'All done') : '0'}</div>
+      <div class="sub">${!total ? 'Add a task to get started' : left ? `thing${left > 1 ? 's' : ''} left today` : 'Nice work today'}</div>
+      <div class="muted" style="font-size:13px;margin-top:10px">Tasks ${tDone}/${list.length} · Habits ${hDone}/${H.length}${train ? ` · Workout ${w.done}/${w.total}` : ''}</div>
+    </div>
+  </div>
+
+  <div class="sec" style="margin-top:22px"><h3>Schedule</h3><button class="btn link" onclick="view.tt.date=todayKey();go('timetable')">Timetable ›</button></div>
+  <div class="card list">${(() => { const now = new Date(), occ = dayOccurrences(now).filter(o => o.en > now);
+    return occ.map(o => `<div class="sched" style="--c:${o.e.color || EV_COLORS[0]};cursor:pointer" onclick="openEvent('${o.e.id}','${o.key || ''}')">
+      <span class="bar2"></span><span class="tm">${hm(o.s)}</span><div class="grow"><b>${esc(o.e.title)}</b><small>${o.s <= now ? '<span class="ok">Now</span> · ' : ''}until ${hm(o.en)}${o.e.notes ? ' · ' + esc(o.e.notes) : ''}</small></div></div>`).join('')
+      || `<div class="empty" style="padding:16px 0">Nothing else scheduled today. <button class="btn link" style="padding:0" onclick="go('timetable')">Add something</button></div>`; })()}</div>
+
+  <button class="workout card" onclick="go('gym')">
+    <div style="display:flex;align-items:center;gap:14px">
+      <div class="grow"><div class="eyebrow">Workout</div>
+        <b style="font-size:18px;font-weight:700;display:block;margin-top:2px">${w.state === 'before' ? 'Plan starts ' + fmtDay(w.start, { weekday: 'long' }) : esc(w.title)}</b>
+        <small class="muted">${w.state === 'before' ? `${w.days} day${w.days > 1 ? 's' : ''} to go` : w.state === 'rest' ? 'Rest and recover' : `${w.done} of ${w.total} exercises done`}</small></div>
+      <span class="muted" style="font-size:22px">›</span></div>
+    ${train ? `<div style="margin-top:12px">${bar(w.done / w.total * 100)}</div>` : ''}
+  </button>
+
+  <div class="sec"><h3>Habits</h3><span class="muted">${hDone} of ${H.length}</span></div>
+  <div class="card list">${H.map((h, i) => `<button class="row" onclick="toggleCheck('${k}','${h.id}')">
+      <span class="chk ${isOn(k, h.id) ? 'on' : ''}"></span>
+      <span class="grow"><b>${esc(h.name)}</b><small>${per[i]} of ${h.target} this week</small></span></button>`).join('') || '<div class="empty">No habits yet. Add them on the Habits page.</div>'}</div>
+
+  <div class="sec"><h3>Tasks</h3>${tDone ? `<button class="btn link" onclick="clearDone()">Clear done</button>` : `<span class="muted">${list.length ? `${tDone} of ${list.length}` : ''}</span>`}</div>
+  <div class="card">${tasks}
+    ${olderCount ? `<button class="btn link" style="margin-top:6px" onclick="carryOver()">Bring over ${olderCount} unfinished from earlier</button>` : ''}</div>`;
 }
 const T = () => (S.todos[view.day] = S.todos[view.day] || []);
-function dayShift(n) { view.day = n === 0 ? todayKey() : ymd(addDays(parse(view.day), n)); render(); }
 function addTodo() {
   const el = document.getElementById('newTodo'), text = el.value.trim();
   if (!text) return;
@@ -935,14 +1114,13 @@ function toggleTodo(id) { const t = T().find(x => x.id === id); t.done = !t.done
 function setTodo(id, v) { T().find(x => x.id === id).text = v; update(); }
 function delTodo(id) { S.todos[view.day] = T().filter(x => x.id !== id); update(); }
 function clearDone() { S.todos[view.day] = T().filter(x => !x.done); update(); }
-function carryOver() {
-  const prev = Object.keys(S.todos).filter(k => k < view.day && S.todos[k].some(t => !t.done)).sort().pop();
-  if (!prev) { alert('No unfinished tasks from earlier days.'); return; }
-  const moving = S.todos[prev].filter(t => !t.done);
-  S.todos[prev] = S.todos[prev].filter(t => t.done);
-  T().push(...moving); update();
+function carryOver() {   // move every unfinished task from earlier days to today
+  const k = todayKey();
+  Object.keys(S.todos).filter(x => x < k).forEach(x => { const moving = S.todos[x].filter(t => !t.done); if (moving.length) { S.todos[x] = S.todos[x].filter(t => t.done); T().push(...moving); } });
+  update();
 }
 function openWidget() { window.open(location.pathname + '#widget', 'todoWidget', 'width=380,height=600'); }
+
 
 /* =====================================================================
    AI CHAT – talks to Claude through the official Anthropic SDK.
@@ -1005,16 +1183,17 @@ const obj = (properties, required = []) => ({ type: 'object', properties, requir
 
 const AI_TOOLS = {
   read_dashboard: {
-    description: 'Read the current dashboard data (with ids) before making changes. section: all | habits | budget | todos | gym.',
-    input_schema: obj({ section: { type: 'string', enum: ['all', 'habits', 'budget', 'todos', 'gym'] } }, ['section']),
+    description: 'Read the current dashboard data (with ids) before making changes. section: all | habits | budget | todos | gym | timetable.',
+    input_schema: obj({ section: { type: 'string', enum: ['all', 'habits', 'budget', 'todos', 'gym', 'timetable'] } }, ['section']),
     run({ section }) {
       const out = { today: todayKey() }, all = section === 'all';
       if (all || section === 'habits') { const ks = [...Array(7)].map((_, i) => ymd(addDays(mondayOf(new Date()), i)));
         out.habits = S.habits.map(h => ({ id: h.id, name: h.name, emoji: h.emoji, target_per_week: h.target, ticked_this_week: ks.filter(k => isOn(k, h.id)) })); }
       if (all || section === 'budget') { const m = getMonth(monthOf()); const sp = id => m.tx.filter(t => t.catId === id).reduce((a, t) => a + num(t.amount), 0);
-        out.budget = { month: monthOf(), currency: S.budget.currency, income: m.income, savings_goal: m.savingsGoal,
+        out.budget = { month: monthOf(), currency: 'AUD', income: m.income, savings_goal: m.savingsGoal,
           fixed: m.fixed, categories: m.cats.map(c => ({ id: c.id, name: c.name, limit: c.limit, spent: sp(c.id) })), recent_spends: m.tx.slice(-20) }; }
       if (all || section === 'todos') { out.todos = {}; for (let i = -3; i <= 7; i++) { const k = ymd(addDays(new Date(), i)); if (S.todos[k] && S.todos[k].length) out.todos[k] = S.todos[k]; } }
+      if (all || section === 'timetable') out.timetable = { time_zone: deviceTZ(), next_14_days: occurrences(new Date(), addDays(new Date(), 14)).map(o => ({ id: o.e.id, title: o.e.title, start: o.s.toString().slice(0, 21), end: hm(o.en), repeat: o.e.repeat, notes: o.e.notes })) };
       if (all || section === 'gym') out.gym = { plan_starts: S.gym.start, days: S.gym.days.map((d, i) => ({ day: DAYS[i], title: d.title, note: d.note, exercises: d.ex })) };
       return out;
     } },
@@ -1042,9 +1221,9 @@ const AI_TOOLS = {
     run({ habit, date, done }) { const h = byIdOrName(S.habits, habit, 'habit'), k = date || todayKey(); S.checks[k] = S.checks[k] || {};
       if (done) S.checks[k][h.id] = true; else delete S.checks[k][h.id]; return { ok: true }; } },
   budget_settings: {
-    description: "Set a month's income and/or savings goal (month YYYY-MM, default current), or the currency symbol.",
-    input_schema: obj({ month: str, income: num_, savings_goal: num_, currency: str }),
-    run({ month, income, savings_goal, currency }) { const m = getMonth(month || monthOf()); if (income != null) m.income = income; if (savings_goal != null) m.savingsGoal = savings_goal; if (currency) S.budget.currency = currency; return { ok: true }; } },
+    description: "Set a month's income and/or savings goal in AUD (month YYYY-MM, default current).",
+    input_schema: obj({ month: str, income: num_, savings_goal: num_ }),
+    run({ month, income, savings_goal }) { const m = getMonth(month || monthOf()); if (income != null) m.income = income; if (savings_goal != null) m.savingsGoal = savings_goal; return { ok: true }; } },
   budget_item: {
     description: 'Add, update or delete a fixed expense (kind=fixed: amount, paid) or a variable spending category (kind=category: amount = monthly limit).',
     input_schema: obj({ action: { type: 'string', enum: ['add', 'update', 'delete'] }, kind: { type: 'string', enum: ['fixed', 'category'] }, month: str, id: str, name: str, amount: num_, paid: bool }, ['action', 'kind']),
@@ -1062,6 +1241,20 @@ const AI_TOOLS = {
       const c = m.cats.find(x => x.id === category || x.name.toLowerCase() === String(category).toLowerCase());
       if (!c) throw new Error('No category "' + category + '". Categories: ' + m.cats.map(x => x.name).join(', '));
       m.tx.push({ id: uid(), date: k, catId: c.id, amount, note: note || '' }); return { ok: true }; } },
+  timetable_event: {
+    description: "Add, update or delete a timetable event. date YYYY-MM-DD, start/end HH:MM in the user's current local time. repeat: none | daily | weekdays | weekly. Use read_dashboard (section timetable) to find ids.",
+    input_schema: obj({ action: { type: 'string', enum: ['add', 'update', 'delete'] }, id: str, title: str, date: str, start: str, end: str, repeat: { type: 'string', enum: ['none', 'daily', 'weekdays', 'weekly'] }, notes: str }, ['action']),
+    run({ action, id, title, date, start, end, repeat, notes }) {
+      if (action === 'delete') { S.events = S.events.filter(x => x.id !== id); return { ok: true }; }
+      const e = action === 'add' ? { id: uid(), skip: [], title: 'Untitled', notes: '', repeat: 'none', color: EV_COLORS[S.events.length % EV_COLORS.length] } : S.events.find(x => x.id === id);
+      if (!e) throw new Error('Event not found');
+      const s0 = e.start ? new Date(e.start) : new Date(), d = date || ymd(s0);
+      const st = start || `${pad(s0.getHours())}:${pad(s0.getMinutes())}`, s = new Date(`${d}T${st}`);
+      const len = e.end ? new Date(e.end) - new Date(e.start) : 36e5, en = end ? new Date(`${d}T${end}`) : new Date(s.getTime() + len);
+      Object.assign(e, { start: s.toISOString(), end: (en > s ? en : new Date(s.getTime() + 36e5)).toISOString(), tz: deviceTZ() });
+      if (title) e.title = title; if (repeat) e.repeat = repeat; if (notes != null) e.notes = notes;
+      if (action === 'add') S.events.push(e); return { ok: true, id: e.id };
+    } },
   gym_exercise: {
     description: 'Add, update or delete an exercise on a gym day (day = Monday..Sunday). video_url should be a real YouTube link.',
     input_schema: obj({ action: { type: 'string', enum: ['add', 'update', 'delete'] }, day: str, id: str, group: str, name: str, sets: str, video_url: str }, ['action', 'day']),
@@ -1085,10 +1278,10 @@ const TOOL_DEFS = [
   ...Object.entries(AI_TOOLS).map(([name, t]) => ({ name, description: t.description, input_schema: t.input_schema })),
   { type: 'web_search_20260318', name: 'web_search', max_uses: 5 },   // lets Claude look things up online
 ];
-const systemPrompt = () => `You are the assistant built into the user's personal dashboard app. It has four pages: Weekly Tracker (habits ticked per day), Budget Planner (monthly income, fixed expenses, spending categories with limits, logged spends), Today's To-Do, and Gym Schedule (a 7-day plan, Monday to Sunday, with exercises, sets x reps, YouTube how-to links, and a done/weight log).
+const systemPrompt = () => `You are the assistant built into the user's personal dashboard app. It has a Timetable (classes and events, in the user's current time zone, ), a Weekly Tracker (habits ticked per day), Budget Planner (monthly income, fixed expenses, spending categories with limits, logged spends), Today's To-Do, and Gym Schedule (a 7-day plan, Monday to Sunday, with exercises, sets x reps, YouTube how-to links, and a done/weight log).
 Use the tools to read and change their data. Call read_dashboard first, so you use the right ids. Make the change they asked for, then confirm in one or two short sentences what you changed.
 Use web_search when they ask you to look something up (exercises, how-to videos, ideas, prices). Only save a YouTube link that appeared in your search results, as a youtube.com/watch?v= link. Never make one up.
-Dates are YYYY-MM-DD and weeks start on Monday. Today is ${fmtDay(new Date(), { weekday: 'long' })} ${todayKey()}. Use the user's currency symbol (${S.budget.currency}). Keep replies short and friendly.`;
+Dates are YYYY-MM-DD and weeks start on Monday. Today is ${fmtDay(new Date(), { weekday: 'long' })} ${todayKey()}. All budget amounts are stored and passed to the tools in Australian dollars (AUD). If the user gives an amount in rupees (₹, INR, "rupees"), convert it to AUD first at 1 AUD = ${fx.rate.toFixed(2)} INR and say both amounts. Keep replies short and friendly.`;
 
 async function getClient() {
   if (!window._Anthropic) window._Anthropic = (await import('https://esm.sh/@anthropic-ai/sdk')).default;
