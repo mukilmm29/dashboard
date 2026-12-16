@@ -79,6 +79,15 @@ function localNow(tz: string) {
 }
 
 // ---------- what each reminder says ----------
+// Today's tasks plus anything unfinished from earlier days (the app moves those to today
+// when it next opens, so count them now). Read-only: the server never changes your data.
+// deno-lint-ignore no-explicit-any
+function tasksFor(d: any, date: string): any[] {
+  const all = d.todos || {};
+  // deno-lint-ignore no-explicit-any
+  const old = Object.keys(all).filter((k) => k < date).flatMap((k) => (all[k] || []).filter((t: any) => !t.done));
+  return [...(all[date] || []), ...old];
+}
 type Msg = { title: string; body: string; url?: string } | null;
 // deno-lint-ignore no-explicit-any
 async function buildMessage(r: any, L: ReturnType<typeof localNow>): Promise<Msg> {
@@ -96,7 +105,7 @@ async function buildMessage(r: any, L: ReturnType<typeof localNow>): Promise<Msg
     return { title: `🏋️ ${day.title}`, body: r.message || `${n} exercises today. Let's go!`, url: "./index.html#gym" };
   }
   if (r.kind === "todos") {
-    const list = (d.todos || {})[L.date] || [];
+    const list = tasksFor(d, L.date);
     // deno-lint-ignore no-explicit-any
     const left = list.filter((t: any) => !t.done);
     if (!list.length) return { title: "✅ Plan your day", body: "No tasks yet. Add today's to-dos.", url: "./index.html#today" };
@@ -112,7 +121,7 @@ async function buildMessage(r: any, L: ReturnType<typeof localNow>): Promise<Msg
   if (r.kind === "daily" || r.kind === "daily_gym") {
     const lines: string[] = [];
     // deno-lint-ignore no-explicit-any
-    const list: any[] = (d.todos || {})[L.date] || [];
+    const list: any[] = tasksFor(d, L.date);
     const left = list.filter((t) => !t.done);
     if (!list.length) lines.push("✅ No tasks yet. Plan your day");
     else if (left.length) lines.push(`✅ ${left.length} task${left.length > 1 ? "s" : ""} left: ${left.slice(0, 3).map((t) => t.text).join(" · ")}${left.length > 3 ? " …" : ""}`);

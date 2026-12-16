@@ -351,7 +351,7 @@ try { sync.remoteAt = localStorage.getItem(KEY + '.remoteAt') || null; } catch (
 function setRemoteAt(v) { sync.remoteAt = v; try { localStorage.setItem(KEY + '.remoteAt', v || ''); } catch (e) {} }
 
 async function initCloud() {
-  if (!cloudConfigured()) return;
+  if (!cloudConfigured()) { autoCarry(); return; }
   try {
     const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2.120.0');
     sb = createClient(CFG.supabaseUrl, CFG.supabaseKey);
@@ -362,6 +362,7 @@ async function initCloud() {
       if ((u && u.id) !== (sbUser && sbUser.id)) { sbUser = u; if (u) pullCloud(); else sync.state = 'off'; render(); }
     });
     if (sbUser) { await pullCloud(); loadReminders(); }   // also keeps reminders on this device's time zone
+    else autoCarry();                                    // not signed in: nothing to wait for
   } catch (e) { sync.state = 'error'; sync.err = 'Could not load cloud sync (offline?)'; }
   render();
 }
@@ -382,6 +383,7 @@ async function pullCloud() {
     S = data.data; ensureShape(); setRemoteAt(data.updated_at); localSave(); render();
   }
   sync.state = 'synced'; sync.err = '';
+  autoCarry();   // safe now: this device has the newest data
 }
 function queueCloudPush() {
   if (!sb || !sbUser) return;
@@ -1238,10 +1240,25 @@ function toggleTodo(id) { const t = T().find(x => x.id === id); t.done = !t.done
 function setTodo(id, v) { T().find(x => x.id === id).text = v; update(); }
 function delTodo(id) { undoable('Task deleted', () => { S.todos[view.day] = T().filter(x => x.id !== id); }); }
 function clearDone() { const n = T().filter(x => x.done).length; undoable(`Cleared ${n} done task${n > 1 ? 's' : ''}`, () => { S.todos[view.day] = T().filter(x => !x.done); }); }
-function carryOver() {   // move every unfinished task from earlier days to today
-  const k = todayKey();
-  Object.keys(S.todos).filter(x => x < k).forEach(x => { const moving = S.todos[x].filter(t => !t.done); if (moving.length) { S.todos[x] = S.todos[x].filter(t => t.done); T().push(...moving); } });
-  update();
+// Move every unfinished task from earlier days to the end of today's list. Returns how many moved.
+function moveUnfinished() {
+  const k = todayKey(); let n = 0;
+  Object.keys(S.todos).filter(x => x < k).forEach(x => {
+    const moving = S.todos[x].filter(t => !t.done);
+    if (moving.length) { S.todos[x] = S.todos[x].filter(t => t.done); (S.todos[k] = S.todos[k] || []).push(...moving); n += moving.length; }
+  });
+  return n;
+}
+function carryOver() { moveUnfinished(); update(); }
+// Runs by itself: on opening the app, at midnight, and after each sync check.
+// When signed in it waits until the cloud copy has been checked, so a phone with yesterday's data
+// can never overwrite newer changes from the laptop.
+function autoCarry() {
+  if (sbUser && (sync.dirty || sync.state !== 'synced')) return;   // not safe yet: try again after the next sync
+  const a = document.activeElement;
+  if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;          // you're typing: do it on the next check
+  const n = moveUnfinished();
+  if (n) { update(); toast(`${n} unfinished task${n > 1 ? 's' : ''} moved to today`); }
 }
 function openWidget() { window.open(location.pathname + '#widget', 'todoWidget', 'width=380,height=600'); }
 
@@ -1482,7 +1499,7 @@ let swReg = null;
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').then(r => { swReg = r; });
 initCloud();
 // refresh at midnight-ish so "today" stays correct if the page is left open
-setInterval(() => { const t = todayKey(); if (t !== render.last) { if (render.last && view.day === render.last) view.day = t; render.last = t; render(); } }, 60000);
+setInterval(() => { const t = todayKey(); if (t !== render.last) { if (render.last && view.day === render.last) view.day = t; render.last = t; render(); autoCarry(); } }, 60000);
 render.last = todayKey();
 </script>
 </body>

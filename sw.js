@@ -1,7 +1,7 @@
 // Service worker: a small helper script the phone keeps running in the background.
 // 1) Offline: keeps a copy of the app so it opens without internet.
 // 2) Notifications: shows reminders pushed from the server (set up in step 2).
-const CACHE = 'dashboard-v6';
+const CACHE = 'dashboard-v7';
 const ASSETS = ['./', './index.html', './config.js', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
